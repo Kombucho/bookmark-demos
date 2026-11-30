@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Percolator vault</title>
+  <meta name="description" content="A simplified Percolator perpetuals vault. Drag the oracle, liquidate a levered account, and watch insurance and a haircut. An always-on AMM quotes the other side. Not the live program.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simplified simulation · not the chain</p>
+    <h1>You eat what you kill</h1>
+    <p class="deck">A toy perpetuals vault. A few levered traders, an insurance pot, and an always-on AMM. Drag the oracle. When an account goes under, liquidate it. The buckets have to keep adding up.</p>
+  </header>
+
+  <p class="caution">This is a simplified simulation of the public Percolator rules, in integer cents, with one market. It is not the Solana program, it does not move real funds, and it is not a bug-bounty entry. Nothing is loaded from the network.</p>
+
+  <section class="desk" aria-label="Oracle and risk">
+    <label class="slider" for="oracle">Oracle target
+      <output id="oracle-out" for="oracle">$95,000</output>
+      <input id="oracle" type="range" min="60000" max="140000" step="100" value="95000">
+    </label>
+    <div class="transport" role="group" aria-label="Oracle steps">
+      <button type="button" id="crank">Crank once</button>
+      <button type="button" id="walk">Walk to target</button>
+      <button type="button" id="wick-down">Wick −30%</button>
+      <button type="button" id="wick-up">Wick +30%</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="sliders">
+      <label class="slider" for="draw">Insurance draw, bps
+        <output id="draw-out" for="draw">0</output>
+        <input id="draw" type="range" min="0" max="10000" step="100" value="0">
+      </label>
+      <label class="slider" for="front">Fronting cap, bps
+        <output id="front-out" for="front">0</output>
+        <input id="front" type="range" min="0" max="10000" step="100" value="0">
+      </label>
+      <label class="slider" for="size">AMM size, BTC
+        <output id="size-out" for="size">0.010</output>
+        <input id="size" type="range" min="1" max="80" step="1" value="10">
+      </label>
+    </div>
+    <div class="toggles">
+      <label class="choice"><input type="checkbox" id="stale"> <span>Stale feed</span></label>
+      <label class="choice"><input type="checkbox" id="auto" checked> <span>Auto-liquidate</span></label>
+    </div>
+    <p class="schematic" id="mark-line"></p>
+  </section>
+
+  <section class="figure" aria-labelledby="chart-heading">
+    <div class="plot-col">
+      <h2 id="chart-heading">Mark</h2>
+      <p class="schematic">Each crank may move the mark by at most 1%. A wick that asks for more is cut off. The gold band is that cap around the previous mark.</p>
+      <div class="plot">
+        <svg id="chart" role="img" aria-labelledby="chart-heading"></svg>
+      </div>
+      <p class="readout" id="quote-line">The AMM quote appears here.</p>
+    </div>
+    <div>
+      <h2>Buckets</h2>
+      <div class="buckets" id="buckets"></div>
+      <h2 class="subhead">Checks</h2>
+      <ul class="checks" id="checks"></ul>
+    </div>
+  </section>
+
+  <section class="measure" aria-labelledby="book-heading">
+    <div>
+      <h2 id="book-heading">Accounts</h2>
+      <div class="book" id="book"></div>
+    </div>
+    <div>
+      <h2>Moves</h2>
+      <div class="transport bounty" role="group" aria-label="Trades and attacks">
+        <button type="button" id="buy">Buy from AMM</button>
+        <button type="button" id="sell">Sell to AMM</button>
+        <button type="button" id="refresh">Refresh</button>
+        <button type="button" id="liquidate">Liquidate underwater</button>
+        <button type="button" id="front-btn">Front winners</button>
+        <button type="button" id="flatten">Flatten</button>
+        <button type="button" id="resolve">Resolve haircut</button>
+        <button type="button" id="raid">Raid Ada’s other leg</button>
+        <button type="button" id="oversize">Oversized AMM buy</button>
+      </div>
+      <ol class="log" id="log"></ol>
+    </div>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/toly/status/2126747376102859008">@toly’s post</a>, “Bug Bounty, round 4,” linking <a href="https://github.com/aeyakovenko/percolator-cli">percolator-cli</a>. That client talks to <a href="https://github.com/aeyakovenko/percolator-lean">percolator-lean</a>. The older risk-engine library is <a href="https://github.com/aeyakovenko/percolator">percolator</a> (<code>spec.md</code> v16.9.1). Round 4 of the bounty is the lean program, not the v16 library.</p>
+    <p>What this page copies, and from where:</p>
+    <ul>
+      <li>Vault identity <code>C + I + R + S + F = V</code>. <code>C</code> is free capital plus locked margin, <code>I</code> is insurance, <code>R</code> is the realized pool, <code>S</code> is surplus, <code>F</code> is reward accruals. From percolator-lean <code>README.md</code> §2.1. Unsolicited donations (<code>V ≤ T</code>) are omitted, so this page keeps equality.</li>
+      <li>A loss burns that leg’s positive PnL, then free capital, then only that leg’s <code>lockedMm</code>. Another leg’s locked margin is never spent. From <code>Percolator/Spec.lean</code> <code>applyFirewallLoss</code>.</li>
+      <li>A refresh that would leave a shortfall is rejected (the program’s 107). Liquidation is the path that recognizes it. The fee is taken from the account’s own remaining collateral and leaves the vault. It is not taken from insurance. From the README’s zero-fee-seniority note and <code>Spec.lean</code> <code>stepLiquidate</code>.</li>
+      <li>With the draw cap at 0, bankruptcy does not spend insurance. That matches the live README: pure ADL, a $0 direct insurance draw, and round-4 <code>maxFrontBps = 0</code>. Raising the draw cap uses <code>Spec.lean</code> <code>stepLiquidateFullCap</code>: <code>insDraw = min(shortfall, floor(I × maxInsDrawBps / 10_000), I)</code>, and only once that account’s capital and locked margin are already zero. The draw moves <code>I</code> into <code>R</code>.</li>
+      <li>Winner claims that the pool cannot pay stay escrowed, then <code>haircutPayout = floor(claim × min(R, face) / face)</code> from <code>Spec.lean</code>. Floor dust goes to surplus.</li>
+      <li>The oracle may move at most <code>maxMoveBps</code> in one crank (100 bps here, the round-4 figure named in the lean README). Balances do not change on the crank. From <code>Spec.lean</code> <code>stepUpdateOracle</code>.</li>
+      <li>The AMM quotes the worse of mark and feed, then adds spread, inventory skew, linear and quadratic impact, and, on an inventory-increasing fill, a toxic-flow term, a vol term, a basis term, and the trade fee. From <code>Percolator/OracleAmmMatcher.lean</code> (<code>ammRefBuyNat</code>, <code>ammRefSellNat</code>, <code>ammSkewBpsNat</code>, <code>ammQuadImpactBpsNat</code>, <code>ammToxicFlowBpsNat</code>, <code>ammIncEdgeBpsNat</code>). A stale feed is rejected. Size above <code>maxFillQty</code> is clamped. The live round-4 cap is 0.0002 BTC. This page uses 0.02 BTC so a fill is visible. Cross-asset beta is 0 because there is one market. The vol decay is a simplified quartering, not the Hawkes kernel. Funding is omitted.</li>
+    </ul>
+    <p>Simplified simulation. Not financial advice. Not an audit.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to run the vault.</p></noscript>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
