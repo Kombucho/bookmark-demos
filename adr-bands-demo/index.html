@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>ADR bands</title>
+  <meta name="description" content="A simulated bitcoin day with the session open and average-daily-range bands at half, one, and two ADR. Toggle the ±1 prints against the ±2 extremes and read how often each is touched. Not trading advice.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simulated · not trading advice</p>
+    <h1>One band is noise</h1>
+    <p class="deck">A made-up bitcoin day. The line at the open, then bands at half, one, and two times the average daily range. The posts say to turn the ±1 prints off and keep the ±2 extremes. This page counts the touches, then what the price did next.</p>
+  </header>
+
+  <p class="caution">Synthetic hourly bars. This is not bitcoin, not a forecast, and not trading advice. Nothing is loaded from the network.</p>
+  <p class="motion-note" id="motion-note">Reduced motion is on. The day stays put until you press play or step.</p>
+
+  <section class="desk" aria-label="Range settings">
+    <div class="regimes" role="radiogroup" aria-label="Regime">
+      <label class="choice"><input type="radio" name="regime" value="calm" checked> <span>Calm</span></label>
+      <label class="choice"><input type="radio" name="regime" value="trending"> <span>Trending</span></label>
+      <label class="choice"><input type="radio" name="regime" value="volatile"> <span>Volatile</span></label>
+    </div>
+    <div class="toggles" role="group" aria-label="Bands">
+      <button type="button" id="show1" aria-pressed="true">±1D setups</button>
+      <button type="button" id="show2" aria-pressed="true">±2D extremes</button>
+    </div>
+    <div class="sliders">
+      <label class="slider" for="lookback">Lookback, days
+        <output id="lookback-out" for="lookback">14</output>
+        <input id="lookback" type="range" min="5" max="20" step="1" value="14">
+      </label>
+      <label class="slider" for="lookahead">Lookahead, bars
+        <output id="lookahead-out" for="lookahead">8</output>
+        <input id="lookahead" type="range" min="2" max="12" step="1" value="8">
+      </label>
+      <label class="slider" for="day">Day
+        <output id="day-out" for="day">1</output>
+        <input id="day" type="range" min="1" max="80" step="1" value="1">
+      </label>
+    </div>
+    <div class="seed-row">
+      <div class="transport" role="group" aria-label="Playback">
+        <button type="button" id="play" aria-pressed="false">Play</button>
+        <button type="button" id="pause" disabled>Pause</button>
+        <button type="button" id="step">Step</button>
+      </div>
+      <label class="seed" for="seed">Seed
+        <input id="seed" inputmode="numeric" value="20261130" autocomplete="off">
+      </label>
+      <button type="button" id="reroll">New seed</button>
+    </div>
+    <p class="warn" id="warn" role="status"></p>
+  </section>
+
+  <section class="figure" aria-labelledby="chart-heading">
+    <div class="plot-col">
+      <h2 id="chart-heading">Session</h2>
+      <p class="schematic" id="session-note">Hourly bars for one simulated day. The navy line is the open. Shaded bands are multiples of the prior average range.</p>
+      <div class="plot" id="plot">
+        <svg id="chart" role="img" aria-labelledby="chart-heading"></svg>
+      </div>
+      <ul class="legend">
+        <li><span class="swatch up"></span> Up bar</li>
+        <li><span class="swatch down"></span> Down bar</li>
+        <li><span class="swatch open"></span> Open</li>
+        <li><span class="swatch half"></span> ±0.5 ADR</li>
+        <li><span class="swatch one"></span> ±1 ADR</li>
+        <li><span class="swatch two"></span> ±2 ADR</li>
+      </ul>
+      <p class="readout" id="readout">Hover a bar.</p>
+    </div>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="measure" aria-labelledby="stats-heading">
+    <div>
+      <h2 id="stats-heading">Across the sample</h2>
+      <div class="paces" id="paces"></div>
+      <p class="claim" id="claim"></p>
+    </div>
+    <div>
+      <h2>After the touch</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>First touch of each band, then the close one lookahead later. A bar near the end of the day is left out when the lookahead does not fit.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Band</th>
+              <th scope="col">Days</th>
+              <th scope="col">Back</th>
+              <th scope="col">Further</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/Oncha1nd/status/2126891857900884159">@Oncha1nd’s post</a> on the public script <a href="https://www.tradingview.com/script/hD8syeta-ADR/">ADR</a>, and the follow-up: “Disable the -1 +1D setups those are mostly noise, look for the extremity at -2D and +2D.”</p>
+    <p>The script page describes Axum ADR V7, Auction Delta Reversal: daily VWAP standard-deviation bands, with ±1 SD called the noisy setup and ±2 SD the one to keep. The Pine source is not on that page, so this lab does not reproduce the delta or VWAP rules. Here ADR is the average high−low of the previous N completed days, and the bands sit on that day’s open at ±0.5, ±1, and ±2 times that average. A touch is the first bar that trades through the band. “Back” means the close one lookahead later is inside 82% of the distance from the open to the band, which includes a cross back through the open. “Further” means it is still past the band, beyond 106% of that distance, on the same side.</p>
+    <p>The bars are drawn in this page, in the same cream, navy, and teal plate as the other charts here. Not financial advice.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to draw the session.</p></noscript>
+  <script src="adr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
