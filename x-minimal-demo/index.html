@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>X–Minimal</title>
+  <meta name="description" content="A mock timeline that slides from a cluttered X layout to one column, words instead of icons, hairlines, and a system font. Press K to filter the rail and the fictional posts. A meter counts chrome against the words. Simulation only.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simulation · not the extension</p>
+    <h1>One column, words, hairlines</h1>
+    <p class="deck">A fake timeline. Drag it from the cluttered layout to the restyle: one column, a rail of words, counts beside the action, hairlines instead of cards, and the system sans. Press K and filter the places and the posts.</p>
+  </header>
+
+  <p class="caution">Fictional handles and posts. This page does not restyle x.com, does not load the extension, and does not send a request. X–Minimal is a Chrome extension you build from source. It is not on the Chrome Web Store.</p>
+
+  <section class="controls" aria-label="Restyle">
+    <div class="blend">
+      <div class="ends">
+        <span>X default</span>
+        <span>X–Minimal</span>
+      </div>
+      <input id="blend" type="range" min="0" max="5" step="1" value="0" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Blend from the default layout to X–Minimal">
+      <p id="blend-read" class="read">X default. Icons, cards, a trends rail, and a promoted post.</p>
+    </div>
+    <div class="toggles" id="rules" role="group" aria-label="Rules"></div>
+    <div class="row">
+      <button type="button" id="theme" aria-pressed="false">Theme: dark</button>
+      <button type="button" id="palette-open">Palette <kbd>K</kbd></button>
+    </div>
+    <p class="fine">The serif is a stand-in so the font rule shows on machines where two sans faces look the same. X–Minimal sets the system sans and bundles no font. Labels go lowercase when the rail is words.</p>
+  </section>
+
+  <section class="meter" aria-live="polite">
+    <div>
+      <p class="meter-kicker">Content share</p>
+      <p class="meter-num" id="share">0%</p>
+      <p class="read" id="meter-read">Pixels of the post text, divided by every measured box in the mock.</p>
+    </div>
+    <div class="meter-side">
+      <div class="bar" aria-hidden="true"><span id="seg-content"></span></div>
+      <p class="counts" id="meter-counts"></p>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="mock" id="mock" data-theme="dark" data-measure-root="true">
+      <div class="topbar">
+        <p class="mark" data-ink="chrome">X</p>
+        <button type="button" class="k-btn" id="mock-palette" data-ink="chrome">K</button>
+      </div>
+      <div class="grid">
+        <nav class="rail" id="rail" aria-label="Primary"></nav>
+        <div class="feed-col">
+          <div id="feed"></div>
+        </div>
+        <aside class="side" id="side" aria-label="Sidebar"></aside>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="palette" aria-label="Command palette">
+    <div class="palette-card">
+      <div class="palette-row">
+        <input id="palette-q" type="text" placeholder="Places and posts" autocomplete="off" aria-autocomplete="list" aria-controls="hits" aria-activedescendant="">
+        <button type="button" id="palette-close">Close</button>
+      </div>
+      <ul id="hits" role="listbox"></ul>
+      <p id="palette-empty" class="empty" hidden>Nothing matches.</p>
+    </div>
+  </dialog>
+
+  <p id="announce" class="sr" role="status"></p>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>X–Minimal restyles x.com in place: one 640px column, one gutter, a text rail (home, explore, notifications, chat, bookmarks, profile), action words with counts, hairlines instead of boxes, the system sans, and a command palette. Dark and light follow the page. This mock only imitates that. The real thing is a Chrome extension built from source, and it is not on the Chrome Web Store. From <a href="https://x.com/codycollier/status/2126725338919240109">@codycollier’s post</a> and <a href="https://github.com/os6/x-minimal">os6/x-minimal</a>.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to switch the layout and open the palette.</p></noscript>
+  <script src="feed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
