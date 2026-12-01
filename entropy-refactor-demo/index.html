@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Entropy refactor</title>
+  <meta name="description" content="A toy module graph with planted duplicates, a cycle, shallow wrappers, and a currency code in three files. Step the loop: it picks the lowest-complexity refactor, moves the callers, deletes the old file, and adds a CI rule.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Toy graph · English</p>
+    <h1>Delete the old one</h1>
+    <p class="deck">A fictional codebase with the entropy already planted. Three date formatters, two HTTP clients, a currency code in three files, a cycle through a bridge, pass-through wrappers, and a UI file that reaches into the cache. Each round scans, shows three refactors, picks the lowest complexity, moves the callers, deletes the old file, and writes a CI rule.</p>
+  </header>
+
+  <p class="note">The original /goal prompt is in Chinese. This page is an English toy of that loop.</p>
+  <p class="caution">Fictional files. Nothing is compiled, and no repository is read. The loop stops when the planted entropy is gone.</p>
+
+  <section class="scores" aria-label="Scores">
+    <div class="score">
+      <p class="meter-kicker">Entropy</p>
+      <p class="num" id="score">0</p>
+      <p class="read" id="score-read"></p>
+    </div>
+    <div class="score">
+      <p class="meter-kicker">Change cost</p>
+      <p class="num" id="cost">0</p>
+      <p class="read" id="cost-read"></p>
+      <div class="concepts" id="concepts" role="group" aria-label="Business concepts"></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button type="button" id="step">Step</button>
+    <button type="button" id="play" aria-pressed="false">Autoplay</button>
+    <button type="button" id="reset">Reset</button>
+    <button type="button" id="regress">Reintroduce a duplicate</button>
+  </div>
+  <p id="stage" class="stage">Step runs one round. Autoplay keeps going until the score is zero.</p>
+  <ol class="loop" id="loop">
+    <li data-stage="scan">Scan</li>
+    <li data-stage="find">Find</li>
+    <li data-stage="analyse">Analyse</li>
+    <li data-stage="propose">Propose</li>
+    <li data-stage="baseline">Baseline</li>
+    <li data-stage="migrate">Migrate</li>
+    <li data-stage="delete">Delete</li>
+    <li data-stage="verify">Verify</li>
+    <li data-stage="guard">Guard</li>
+  </ol>
+  <ul class="checks" id="checks" hidden></ul>
+
+  <div class="layout">
+    <div class="graph-wrap">
+      <svg id="graph" role="img" aria-labelledby="graph-title"></svg>
+      <p id="graph-title" class="sr">Module graph. Choose a file in the list to run the deletion test.</p>
+      <ul class="legend">
+        <li><i class="swatch canonical"></i> Canonical</li>
+        <li><i class="swatch duplicate"></i> Duplicate or copied config</li>
+        <li><i class="swatch shallow"></i> Shallow wrapper</li>
+        <li><i class="swatch cross"></i> Cross-layer</li>
+        <li><i class="swatch cycle"></i> Cycle edge</li>
+      </ul>
+    </div>
+    <div class="side">
+      <section aria-labelledby="option-heading">
+        <h2 id="option-heading">Refactors</h2>
+        <div id="options" class="options"></div>
+      </section>
+      <section aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Deletion test</h2>
+        <div id="deletion" class="panel">Click a wrapper or a deep module. If the layer only forwards, complexity vanishes. If it hides real behavior, that behavior spreads to the callers.</div>
+      </section>
+      <section aria-labelledby="guard-heading">
+        <h2 id="guard-heading">CI rules</h2>
+        <ol id="guards" class="guards"></ol>
+        <p id="guards-empty" class="read">No rules yet. A finished round adds one.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="files-sec" aria-labelledby="files-heading">
+    <h2 id="files-heading">Files</h2>
+    <div id="files" class="files"></div>
+  </section>
+
+  <section class="log-sec" aria-labelledby="log-heading">
+    <h2 id="log-heading">Log</h2>
+    <ol id="log" class="log"></ol>
+    <p id="log-empty" class="read">No rounds yet.</p>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/Khazix0918/status/2126324185626734795">@Khazix0918’s /goal prompt</a>. The original prompt is in Chinese. It asks an agent to reduce architecture entropy: a single source of truth, one canonical implementation, deep modules, no cycles, locality of change, deletion over accumulation, and rules that CI can enforce. The loop is scan, find entropy, analyse real callers, propose several refactors, pick the lowest total complexity, baseline the tests, migrate a batch, delete the replaced code, review, verify, add a regression guard, and repeat. The deletion test asks whether removing a layer makes complexity disappear or spread. This page is a toy of that loop.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to run the refactor loop.</p></noscript>
+  <script src="entropy.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
