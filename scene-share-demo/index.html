@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Scene share</title>
+  <meta name="description" content="A small three.js stage of stylized figures. Swap the floor, the light, and a looping motion. A scarf or a ponytail swings. Copy a link and the scene comes back.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="stage">
+      <canvas id="view" aria-label="Shared stage. Drag to orbit the camera. Scroll or pinch to zoom."></canvas>
+      <div class="chrome">
+        <a class="home" href="../index.html">All demos</a>
+        <button type="button" id="viewer" aria-pressed="false">Viewer mode</button>
+      </div>
+      <p class="hint" id="hint">Drag to orbit. Scroll to zoom.</p>
+      <p class="fail" id="fail" hidden>WebGL or the three.js module did not start. The controls still describe the scene, and a copied link still carries it.</p>
+    </div>
+    <aside class="panel" id="panel">
+      <p class="kicker">In the browser</p>
+      <h1>Scene share</h1>
+      <p class="deck">A few stylized figures on a stage you can orbit. Each one loops a motion, and a scarf or a ponytail swings with it. Copy the link, or open one, and the same scene comes back.</p>
+      <p class="saved" id="saved" role="status" hidden>Saved locally</p>
+
+      <fieldset>
+        <legend>Stage</legend>
+        <div class="picks" id="stages" role="group" aria-label="Stage"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Light</legend>
+        <div class="picks" id="lights" role="group" aria-label="Light"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Effects</legend>
+        <label class="check"><input type="checkbox" id="glow" checked> Bloom-ish glow</label>
+        <label class="check"><input type="checkbox" id="particles" checked> Particles</label>
+      </fieldset>
+
+      <div class="figures-head">
+        <h2>Figures</h2>
+        <button type="button" id="add">Add figure</button>
+      </div>
+      <div id="figures"></div>
+
+      <button type="button" id="copy" class="copy">Copy share link</button>
+      <p class="status" id="status" role="status"></p>
+
+      <p class="about">From <a href="https://x.com/dextune/status/2127704260301459789">@dextune’s Reze Design post</a>: design a 3D MMD dance scene in the browser, with characters, motions, a stage, and effects, then share it by a link. Nothing is installed, and the work stays on this machine. This page is a small version of that idea — primitive figures, four procedural loops, three stages, a light, a glow, particles, and a verlet scarf or ponytail. It does not export video and it does not call an agent. three.js 0.170 is loaded from jsDelivr. The scene is saved in this browser and written into the link.</p>
+    </aside>
+  </div>
+  <noscript><p class="deck">This page needs JavaScript, and a browser with WebGL, to show the stage.</p></noscript>
+  <script src="state.js"></script>
+  <script>
+    setTimeout(function () {
+      if (!window.__sceneReady) {
+        var fail = document.getElementById('fail');
+        if (fail) fail.hidden = false;
+      }
+    }, 12000);
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="scene.js"></script>
+</body>
+</html>

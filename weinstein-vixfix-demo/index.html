@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Four stages and a capitulation low</title>
+  <meta name="description" content="A seeded synthetic weekly series. Candles are coloured by Stan Weinstein’s stage, the moving average is overlaid, and Larry Williams’ Vix Fix marks capitulation lows. Not financial advice.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Synthetic weekly series · not financial advice</p>
+    <h1>Four stages and a capitulation low</h1>
+    <p class="deck">Stan Weinstein’s stage analysis on a made-up weekly chart: basing, advancing, a top, and a decline, read from the moving average and its slope. Larry Williams’ Vix Fix sits underneath and marks the weeks where the selling gives up. Volume notes follow Wyckoff.</p>
+  </header>
+
+  <p class="caution">These prices and this volume are synthetic. They are not a market, not a backtest, and not financial advice. Nothing is loaded from the network.</p>
+
+  <section class="desk" aria-label="Series and indicator settings">
+    <div class="seed-row">
+      <label class="seed" for="seed">Seed
+        <input id="seed" inputmode="numeric" value="20261202" autocomplete="off" spellcheck="false">
+      </label>
+      <button type="button" id="reroll">New series</button>
+    </div>
+    <div class="sliders">
+      <label class="slider" for="ma">Moving average
+        <output id="ma-out" for="ma">30</output>
+        <input id="ma" type="range" min="8" max="52" step="1" value="30">
+      </label>
+      <label class="slider" for="vix">VixFix lookback
+        <output id="vix-out" for="vix">22</output>
+        <input id="vix" type="range" min="5" max="52" step="1" value="22">
+      </label>
+      <label class="slider" for="band">Band length
+        <output id="band-out" for="band">20</output>
+        <input id="band" type="range" min="5" max="40" step="1" value="20">
+      </label>
+      <label class="slider" for="mult">Band width
+        <output id="mult-out" for="mult">2.0σ</output>
+        <input id="mult" type="range" min="0.5" max="3.5" step="0.1" value="2">
+      </label>
+    </div>
+  </section>
+
+  <section class="plate" aria-labelledby="chart-heading">
+    <div class="plate-head">
+      <h2 id="chart-heading">Weekly bars</h2>
+      <p class="seed-line" id="seed-line"></p>
+    </div>
+    <div class="chart-wrap" id="chart-wrap">
+      <canvas id="chart" tabindex="0" role="img" aria-label="Candlestick chart coloured by Weinstein stage, with the moving average, VixFix pane, and capitulation markers. Hover, or focus and use the arrow keys, for a week."></canvas>
+    </div>
+    <p class="readout" id="readout">Hover the chart, or focus it and use the arrow keys.</p>
+    <ul class="legend">
+      <li><i class="swatch s1"></i> Stage 1, basing</li>
+      <li><i class="swatch s2"></i> Stage 2, advancing</li>
+      <li><i class="swatch s3"></i> Stage 3, top</li>
+      <li><i class="swatch s4"></i> Stage 4, declining</li>
+      <li><i class="swatch ma"></i> Moving average</li>
+      <li><i class="swatch vf"></i> VixFix</li>
+      <li><i class="swatch hot"></i> Spike above the line</li>
+    </ul>
+  </section>
+
+  <section class="stats" aria-labelledby="stats-heading">
+    <div>
+      <h2 id="stats-heading">This sample</h2>
+      <div class="stat-grid">
+        <div>
+          <p class="stat-kicker">VixFix bottoms</p>
+          <p class="stat-num" id="sig-count">—</p>
+        </div>
+        <div>
+          <p class="stat-kicker">Next 4 weeks</p>
+          <p class="stat-num" id="ret4">—</p>
+        </div>
+        <div>
+          <p class="stat-kicker">Next 12 weeks</p>
+          <p class="stat-num" id="ret12">—</p>
+        </div>
+      </div>
+      <p class="stat-note" id="stat-note"></p>
+    </div>
+    <div>
+      <h2>Weeks in each stage</h2>
+      <div class="meter" id="meter" role="img" aria-label="Share of weeks in each stage"></div>
+      <ul class="stage-list" id="stage-list"></ul>
+    </div>
+  </section>
+
+  <section class="rules" aria-label="The rules">
+    <article>
+      <h2>Weinstein stages</h2>
+      <p>The average is the simple mean of the last L weekly closes. L starts at 30. The slope is that average’s change over four weeks, per week, divided by its level.</p>
+      <p class="formula">MA = (C + C<sub>−1</sub> + … + C<sub>−L+1</sub>) / L</p>
+      <p class="formula">slope = (MA − MA<sub>−4</sub>) / 4 / MA</p>
+      <p>Rising means the slope is above 0.15% a week. Falling means it is below −0.15% a week. Otherwise the average is flat.</p>
+      <ul>
+        <li><strong>Stage 2, advancing.</strong> The average is rising and the close is at or above it. A dip under a still-rising average stays in stage 2.</li>
+        <li><strong>Stage 4, declining.</strong> The average is falling and the close is under it. A close back above a still-falling average stays in stage 4.</li>
+        <li><strong>Stage 3, top.</strong> The average has stopped rising after an advance, or it is falling while the close is still above it.</li>
+        <li><strong>Stage 1, basing.</strong> The average has stopped falling after a decline, or it is rising while the close is still under it.</li>
+      </ul>
+      <p>The average lags. The first weeks of a flat base are often still stage 4, because the average is still falling.</p>
+    </article>
+    <article>
+      <h2>Williams VixFix</h2>
+      <p>Larry Williams’ Vix Fix estimates fear without a volatility index. N starts at 22 weeks.</p>
+      <p class="formula">VixFix = (highest close over N − low) / highest close × 100</p>
+      <p>A Bollinger-style band uses the population standard deviation of the fix. B starts at 20 weeks and k at 2.</p>
+      <p class="formula">upper = mean(VixFix, B) + k · σ</p>
+      <p>The percentile line is 0.85 times the highest fix over 50 weeks. A week is a spike when the fix is above 20 and it is above the upper band or at the percentile line. The marker sits on the highest week of each such run. Forward returns are the close four and twelve weeks later, divided by the close of the marked week, minus one.</p>
+    </article>
+    <article>
+      <h2>Wyckoff volume</h2>
+      <p>Volume is compared with its 20-week average, and with the median volume of the sample. The shaded boxes mark one example of each, taken from the longest stretch of that stage.</p>
+      <ul>
+        <li><strong>Selling climax.</strong> Stage 4, a down week, a range wider than 4.5% of the close, volume above 1.8× the 20-week average.</li>
+        <li><strong>Volume dry-up.</strong> Stage 1, volume under 0.75× the sample median.</li>
+        <li><strong>Markup.</strong> Stage 2, an up week, volume above 1.3× the 20-week average.</li>
+        <li><strong>Distribution.</strong> Stage 3, a down week, volume above 1.4× the 20-week average.</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/_zheergen/status/2127642550400111012">@_zheergen’s post</a> on an open-source Pine Script library of trading-view scripts, including Stan Weinstein’s stage analysis and Larry Williams’ Vix Fix. The library is not vendored here. The stage rule, the fix, the band, and the percentile line are the published definitions, written above. The weekly prices and the volume are generated in this page from the seed.</p>
+    <p>Synthetic data. Not financial advice. A marker is not a recommendation to buy, and the forward returns are this made-up path only.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to draw the chart.</p></noscript>
+  <script src="weinstein.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
