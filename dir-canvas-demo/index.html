@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Directory canvas</title>
+  <meta name="description" content="An independent in-browser directory canvas. Pick a local folder or open a sample tree. Nested cards or a squarified treemap, with search and file details. Nothing is uploaded.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Local only · independent sketch</p>
+      <h1>Directory canvas</h1>
+      <p class="deck">An infinite canvas for a folder. Nested cards show the name, the size, and the count. Switch to a squarified treemap. Search, expand, and click a file for its path. This is an independent take inspired by the post, not the original tool.</p>
+    </div>
+  </header>
+
+  <p class="caution">Nothing is uploaded. Names and sizes are read in this tab. The page skips <code>node_modules</code>, <code>.git</code>, and <code>dist</code>, and it stops at 20,000 files. The sample tree is fictional.</p>
+
+  <section class="toolbar" aria-label="Folder and view">
+    <div class="transport" role="group" aria-label="Source">
+      <button type="button" id="sample">Sample tree</button>
+      <label class="file">Choose a folder
+        <input id="folder" type="file" webkitdirectory directory multiple>
+      </label>
+      <button type="button" id="native">Open folder directly</button>
+    </div>
+    <div class="transport" role="group" aria-label="Layout">
+      <button type="button" id="layout-tree" aria-pressed="true">Tree</button>
+      <button type="button" id="layout-map" aria-pressed="false">Treemap</button>
+    </div>
+    <label class="search" for="query">Search
+      <input id="query" type="search" placeholder="Filter by name" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="transport" role="group" aria-label="Camera">
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="fit">Fit</button>
+      <button type="button" id="collapse">Collapse</button>
+    </div>
+  </section>
+
+  <p class="status" id="status" aria-live="polite">Sample tree.</p>
+
+  <section class="stage" aria-labelledby="canvas-heading">
+    <h2 id="canvas-heading" class="sr">Canvas</h2>
+    <canvas id="board" tabindex="0" aria-describedby="hint"></canvas>
+    <p id="hint" class="sr">Drag to pan. Scroll to zoom. Click a folder to expand it. Click a file to read its path, size, and type.</p>
+    <aside class="detail" id="detail" aria-live="polite">
+      <p class="detail-kicker" id="detail-kicker">File</p>
+      <p class="detail-name" id="detail-name">Nothing selected</p>
+      <dl>
+        <div><dt>Path</dt><dd id="detail-path">—</dd></div>
+        <div><dt>Size</dt><dd id="detail-size">—</dd></div>
+        <div><dt>Type</dt><dd id="detail-type">—</dd></div>
+        <div><dt>Inside</dt><dd id="detail-count">—</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <ul class="legend" aria-label="File types">
+    <li><i class="swatch code"></i> Code</li>
+    <li><i class="swatch style"></i> Style</li>
+    <li><i class="swatch markup"></i> Markup</li>
+    <li><i class="swatch data"></i> Data</li>
+    <li><i class="swatch image"></i> Image</li>
+    <li><i class="swatch font"></i> Font</li>
+    <li><i class="swatch text"></i> Text</li>
+    <li><i class="swatch other"></i> Other</li>
+  </ul>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/stackedlol/status/2128191067959042546">@stackedlol’s post</a>, “meet canvas, an open source directory visualization tool,” linking <a href="https://volund.design/releases">volund.design/releases</a>. This page does not load that tool, and it does not share its code. Drag empty canvas to pan. The scroll wheel zooms toward the pointer.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to draw the canvas.</p></noscript>
+  <script src="tree.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

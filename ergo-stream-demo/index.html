@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Expert stream</title>
+  <meta name="description" content="An illustrative picture of a huge mixture-of-experts model. Expert slots stream from an SSD into a small RAM cache. Three boxes can pipeline the layers. A toy panel projects a refusal direction out of a few matrices. Not a measurement of Ergo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Illustrative · not a measurement</p>
+    <h1>Stream the experts</h1>
+    <p class="deck">A scaled picture of a huge mixture-of-experts model. Each token lights the slots it routes. A miss streams that slot from the SSD into a RAM cache that cannot hold the model. Three boxes can pipeline the layers, and the overlap shows up only when more than one sequence is in flight.</p>
+  </header>
+
+  <p class="caution">The numbers are illustrative. They are not measured, and this is not Ergo’s layout. The posts describe a model of about 1.1 trillion parameters, about 55 billion of them active, an SSD stream, a pipelined mode on 3 machines, and an abliteration that changed 39 BF16 tensors. This page invents a 12 by 16 grid so the routing is visible. A cold token at top-2 is priced as if it streamed the active weight at 2 bytes a parameter. The cache policies, the bandwidth, and the refusal-direction drawing are toys.</p>
+
+  <section class="desk" aria-label="Run controls">
+    <div class="transport" role="group" aria-label="Playback">
+      <button type="button" id="play">Play</button>
+      <button type="button" id="step">Step</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="modes" role="group" aria-label="Machines">
+      <button type="button" id="mode-pipeline" aria-pressed="true">Three boxes</button>
+      <button type="button" id="mode-one" aria-pressed="false">One box</button>
+    </div>
+    <div class="modes" role="group" aria-label="Cache policy">
+      <button type="button" data-policy="lru" aria-pressed="true">LRU</button>
+      <button type="button" data-policy="lfu" aria-pressed="false">LFU</button>
+      <button type="button" data-policy="pin" aria-pressed="false">Pin hot</button>
+    </div>
+    <div class="sliders">
+      <label class="slider" for="ram">RAM budget, total
+        <output id="ram-out" for="ram">48 GB</output>
+        <input id="ram" type="range" min="8" max="256" step="4" value="48">
+      </label>
+      <label class="slider" for="bandwidth">SSD bandwidth
+        <output id="bandwidth-out" for="bandwidth">3 GB/s</output>
+        <input id="bandwidth" type="range" min="0.4" max="14" step="0.2" value="3">
+      </label>
+      <label class="slider" for="topk">Top-k
+        <output id="topk-out" for="topk">2</output>
+        <input id="topk" type="range" min="1" max="4" step="1" value="2">
+      </label>
+      <label class="slider" for="skew">Routing skew
+        <output id="skew-out" for="skew">0.80</output>
+        <input id="skew" type="range" min="0" max="1" step="0.05" value="0.8">
+      </label>
+      <label class="slider" for="locality">Locality
+        <output id="locality-out" for="locality">0.45</output>
+        <input id="locality" type="range" min="0" max="1" step="0.05" value="0.45">
+      </label>
+      <label class="slider" for="sequences">Sequences in flight
+        <output id="sequences-out" for="sequences">1</output>
+        <input id="sequences" type="range" min="1" max="6" step="1" value="1">
+      </label>
+    </div>
+    <label class="slider replay" for="speed">Replay speed
+      <output id="speed-out" for="speed">2×</output>
+      <input id="speed" type="range" min="1" max="8" step="1" value="2">
+    </label>
+    <p class="schematic" id="setup-line"></p>
+  </section>
+
+  <section class="meters" aria-live="polite">
+    <p class="bucket"><strong id="tok-num">—</strong><span>Tokens / sec</span></p>
+    <p class="bucket"><strong id="hit-num">—</strong><span>Hit rate</span></p>
+    <p class="bucket"><strong id="gb-num">—</strong><span>GB read / token</span></p>
+    <p class="bucket"><strong id="overlap-num">—</strong><span>Overlap speedup</span></p>
+  </section>
+  <p class="readout" id="compare-line"></p>
+
+  <section class="stage" aria-labelledby="grid-heading">
+    <div>
+      <h2 id="grid-heading">Layers and experts</h2>
+      <p class="token-line" id="token-line">Press Play. Each step is one box working on one token.</p>
+      <div id="machines" class="machines"></div>
+      <ul class="legend">
+        <li><i class="swatch cold"></i> On the SSD</li>
+        <li><i class="swatch ram"></i> In RAM</li>
+        <li><i class="swatch hit"></i> Hit this step</li>
+        <li><i class="swatch load"></i> Loading this step</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Who is busy</h2>
+      <p class="schematic">Each bar is one box working on one sequence. Time runs left to right, after the first token. With one sequence the bars take turns. With several, they stack.</p>
+      <div id="lanes" class="lanes" role="img" aria-label="Pipeline timeline"></div>
+      <p class="lane-key" id="lane-key"></p>
+    </div>
+  </section>
+
+  <section class="ablate" aria-labelledby="ablate-heading">
+    <div>
+      <h2 id="ablate-heading">Refusal direction</h2>
+      <p>A 2D toy, not a weight dump. Dots are activations. The arrow is the difference of the two means. Projecting that direction out of a row deletes the component along the arrow. Toggle a matrix to edit it. The others stay put.</p>
+      <p class="formula">r = mean(refuse) − mean(harmless)</p>
+      <p class="formula">row ← row − (row · r) r</p>
+      <p class="count" id="tensor-count"></p>
+      <div id="tensors" class="tensors" role="group" aria-label="Toy weight matrices"></div>
+    </div>
+    <div class="scatter-wrap">
+      <svg id="scatter" viewBox="0 0 320 220" role="img" aria-labelledby="ablate-heading">
+        <line class="axis" x1="28" y1="110" x2="292" y2="110"></line>
+        <line class="axis" x1="160" y1="18" x2="160" y2="202"></line>
+        <g id="clouds"></g>
+        <g id="arrow"></g>
+      </svg>
+      <ul class="legend">
+        <li><i class="swatch harmless"></i> Harmless activations</li>
+        <li><i class="swatch refuse"></i> Refuse activations</li>
+        <li><i class="swatch moved"></i> One activation, after</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/antirez/status/2128107259175600525">@antirez’s post</a> on an Ergo DwarfStar GGUF: the run is mostly an SSD stream, and with 3 machines it should also run in pipelined mode. And from <a href="https://x.com/crazyMLguy/status/2127929490601078930">@crazyMLguy’s post</a>: Ergo is a mixture-of-experts of about 1.1 trillion parameters with about 55 billion active, and an abliteration changed 39 BF16 tensors.</p>
+    <p>What this page does not know: the layer count, the expert count, the GGUF tensor map, the real bandwidth, and which 39 tensors moved. The 12 by 16 grid, the LRU, LFU, and pinned-hot policies, the sequence pipeline, and the 2D refusal drawing are illustrations of those sentences. Overlap speedup is machine-time divided by the clock, on every token after the first. One sequence has to walk the boxes in order, so that ratio stays at 1. Extra sequences are what let the boxes work at once.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to run the picture.</p></noscript>
+  <script src="ablate.js"></script>
+  <script src="stream.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
