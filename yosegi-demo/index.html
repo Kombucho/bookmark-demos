@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Yosegi</title>
+  <meta name="description" content="A generative typographic patchwork. Shiritori chains words into vertical columns. Column length draws two facing waves, and the shared letters are stitched between neighbours. English or kana. Nothing is loaded from the network.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="copy">
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Shiritori · independent sketch</p>
+    <h1>Yosegi</h1>
+    <p class="deck">Words chained by their endings, set as vertical columns. The column lengths draw two facing waves, a patchwork of strips, and the letters they share are stitched across the joint.</p>
+  </header>
+
+  <p class="caution">The word list is bundled in this page. English is a few hundred words, and かな is a smaller list. Nothing is loaded from the network. This is an independent sketch of the idea, not the piece at <a href="https://ogrew.github.io/nagori/">ogrew.github.io/nagori</a>.</p>
+
+  <section class="desk" aria-label="Patchwork controls">
+    <div class="transport" role="group" aria-label="Playback">
+      <button type="button" id="play">Pause</button>
+      <button type="button" id="step">Step</button>
+      <button type="button" id="reseed">Reseed</button>
+      <button type="button" id="export">Export PNG</button>
+    </div>
+    <div class="transport" role="group" aria-label="Word list">
+      <button type="button" id="lang-en" aria-pressed="true">English</button>
+      <button type="button" id="lang-kana" aria-pressed="false">かな</button>
+    </div>
+    <label class="seed" for="seed">SEED
+      <input id="seed" value="20261204" inputmode="numeric" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="sliders">
+      <label class="slider" for="min-len">MIN_LEN
+        <output id="min-len-out" for="min-len">15</output>
+        <input id="min-len" type="range" min="6" max="40" step="1" value="15">
+      </label>
+      <label class="slider" for="max-len">MAX_LEN
+        <output id="max-len-out" for="max-len">60</output>
+        <input id="max-len" type="range" min="12" max="80" step="1" value="60">
+      </label>
+      <label class="slider" for="col-space">COL_SPACE
+        <output id="col-space-out" for="col-space">1.30</output>
+        <input id="col-space" type="range" min="0.85" max="2" step="0.05" value="1.3">
+      </label>
+      <label class="slider" for="n-end">N_END
+        <output id="n-end-out" for="n-end">1</output>
+        <input id="n-end" type="range" min="1" max="3" step="1" value="1">
+      </label>
+      <label class="slider" for="speed">SPEED
+        <output id="speed-out" for="speed">110</output>
+        <input id="speed" type="range" min="8" max="200" step="1" value="110">
+      </label>
+      <label class="color" for="ink">INK
+        <input id="ink" type="color" value="#1e1e1e">
+      </label>
+      <label class="color" for="bg">BG
+        <input id="bg" type="color" value="#ffffff">
+      </label>
+    </div>
+  </section>
+
+  <p class="status" id="status" aria-live="polite">The columns are about to grow.</p>
+  <p class="detail" id="detail">Click a column to read its chain. N_END is how many letters, or kana, the next word takes from the end of the previous one.</p>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/dn0t_/status/2128431549280555159">@dn0t_’s post</a>, “Yosegi — a patchwork of words.” The live piece is <a href="https://ogrew.github.io/nagori/">Nagori</a>. Its panel exposes MIN_LEN 15, MAX_LEN 60, COL_SPACE 1.3, N_END 1, INK #1e1e1e, and BG #ffffff. This page uses those names. Here N_END is the number of shared letters or kana in the shiritori link. The words, the stitches, and the drawing are this folder’s.</p>
+  </footer>
+  </div>
+
+  <section class="stage" aria-labelledby="sheet-heading">
+    <h2 id="sheet-heading" class="sr">Patchwork</h2>
+    <canvas id="sheet" tabindex="0" aria-describedby="detail"></canvas>
+  </section>
+  <noscript><p class="deck">This page needs JavaScript to grow the patchwork.</p></noscript>
+  <script src="patch.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
