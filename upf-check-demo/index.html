@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ultra-processed check</title>
+  <meta name="description" content="An unofficial illustration of the HHS and USDA draft research definition of ultra-processed food. Paste an ingredient list, toggle the exceptions, and see which prong each line trips. Not legal or health advice.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Draft research definition · unofficial</p>
+    <h1>Ultra-processed check</h1>
+    <p class="deck">Paste a label. Each ingredient is tagged by the prong it would trip in the 2 December 2026 draft. Exceptions rescue only the second prong.</p>
+  </header>
+
+  <p class="caution">This is an unofficial illustration of a draft research definition, not legal or health advice. The keyword lexicon is bundled and illustrative. It is not an FDA list, and a match is not a determination. HHS and USDA said a food’s inclusion under the proposal does not, by itself, establish harm. Comments are open until 4 January 2027.</p>
+
+  <section class="work">
+    <div>
+      <div class="presets" role="group" aria-label="Example labels">
+        <button type="button" data-preset="diet-soda">Diet soda</button>
+        <button type="button" data-preset="plain-yogurt">Plain Greek yogurt</button>
+        <button type="button" data-preset="flavored-yogurt">Flavored yogurt</button>
+        <button type="button" data-preset="bread">Sliced bread</button>
+        <button type="button" data-preset="tomatoes">Canned tomatoes</button>
+        <button type="button" data-preset="candy">Candy</button>
+        <button type="button" data-preset="formula">Infant formula</button>
+        <button type="button" data-preset="peas">Frozen peas</button>
+      </div>
+      <label class="label" for="list">Ingredient list
+        <textarea id="list" rows="8" spellcheck="true"></textarea>
+      </label>
+      <fieldset>
+        <legend>Exceptions, prong (b) only</legend>
+        <label><input id="ex-infant" type="checkbox"> Infant formula</label>
+        <label><input id="ex-medical" type="checkbox"> Medical food</label>
+        <label><input id="ex-healthy" type="checkbox"> Meets the “healthy” definition, 21 CFR 101.65</label>
+        <label><input id="ex-whole" type="checkbox"> Whole food, or whole foods together</label>
+        <label><input id="ex-single" type="checkbox"> Single-ingredient food</label>
+        <p class="fine">Whole and single-ingredient foods may contain ingredients necessary for food safety without losing that exception. The other exceptions cover every prong (b) match. None of them cover prong (a).</p>
+      </fieldset>
+    </div>
+    <div>
+      <section class="verdict empty" id="verdict" aria-live="polite">
+        <p class="verdict-kicker" id="verdict-kicker">Illustration</p>
+        <h2 id="verdict-title">No ingredient list</h2>
+        <p id="verdict-summary">Pick an example, or paste a label.</p>
+      </section>
+      <section aria-labelledby="why-heading">
+        <h2 id="why-heading">Why</h2>
+        <ol id="trace"></ol>
+      </section>
+    </div>
+  </section>
+
+  <section class="board" aria-labelledby="lines-heading">
+    <h2 id="lines-heading">Lines</h2>
+    <ul class="ings" id="ings"></ul>
+  </section>
+
+  <section class="rule" aria-labelledby="rule-heading">
+    <h2 id="rule-heading">The draft, in short</h2>
+    <p>A processed food, FFDCA section 201(gg), is ultra-processed for research purposes if it meets either prong.</p>
+    <p><strong>Prong (a).</strong> It contains a certified color, 21 CFR part 74, or a non-nutritive sweetener, 21 CFR 170.3(o)(19).</p>
+    <p><strong>Prong (b).</strong> It contains a chemical preservative, 21 CFR 101.22(a)(5), or an added ingredient with a physical or technical functional effect, 21 CFR 170.3(o), that imparts sweetness, flavor, or texture. The examples named with the proposal include flavors, stabilizers, thickeners, emulsifiers, texturizers, and added sugars and sweeteners.</p>
+    <p>Exceptions apply only to prong (b): infant formula or a medical food; a food that meets FDA’s “healthy” definition, 21 CFR 101.65; a whole food or combination of whole foods, with or without water, processed only to change particle size, lower moisture, remove inedible parts, or cleaned, frozen, heated, canned, baked, dried, juiced, leavened, or fermented; or a single-ingredient food. Whole and single-ingredient foods may contain ingredients necessary for food safety and still keep the exception. Salt, sugars, vinegars, and spices are not chemical preservatives under 21 CFR 101.22(a)(5). Sugar can still be an added sweetener.</p>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>From <a href="https://x.com/HHSGov/status/2128592824173990061">HHS’s post</a> on the draft federal research definition, and the <a href="https://hlc.com/en/publications/hhs-and-usda-propose-research-definition-of-ultraprocessed-food">Hogan Lovells summary</a> of the HHS and USDA proposal released 2 December 2026. The summary cites the docket, <a href="https://www.regulations.gov/document/FDA-2025-N-1793-5129">FDA-2025-N-1793</a>. Public comments run until 4 January 2027. This page does not load those sites. The lexicon is an illustration.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to tag the ingredients.</p></noscript>
+  <script src="check.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
