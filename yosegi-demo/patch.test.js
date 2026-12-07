@@ -155,7 +155,7 @@ test('the page stays local and credits the post', function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="yosegi-demo\/"/);
-  assert.match(index, /Eighty-nine/);
+  assert.match(index, /Ninety-one/);
   assert.match(readme, /\(yosegi-demo\/\)/);
   assert.match(readme, /https:\/\/x\.com\/dn0t_\/status\/2128431549280555159/);
   assert.match(workflow, /yosegi-demo\/patch\.test\.js/);

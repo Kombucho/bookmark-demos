@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Graph RAG</title>
+  <meta name="description" content="Eight fictional archive notes. A rule pass extracts entities and relations, label propagation colors communities, and preset questions compare bag-of-words search with a path on the graph.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Multi-hop questions</p>
+      <h1>Graph RAG</h1>
+      <p class="deck">Eight invented notes from a harbor archive. The facts of a question sit in different notes. A bag-of-words search returns the two closest notes. The graph walks the links between them.</p>
+      <p class="banner">This is a toy imitation of <a href="https://github.com/microsoft/graphrag">Microsoft GraphRAG</a>, not the library. Extraction is a dictionary and cue phrases. Communities are synchronous label propagation, not Leiden. Summaries are templates, not a model. Vector RAG is cosine over word counts. The people, the bell, and the co-op are fiction.</p>
+    </div>
+  </header>
+
+  <section class="pipeline" aria-label="Pipeline">
+    <ol id="pipeline"></ol>
+  </section>
+
+  <div class="stage">
+    <section class="board" aria-labelledby="graph-heading">
+      <div class="board-bar">
+        <div>
+          <h2 id="graph-heading">The graph</h2>
+          <p id="graph-desc" class="board-note">Entities are nodes. A sentence that names two of them, with a cue between, becomes an edge.</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="rewind">Labels from scratch</button>
+          <button type="button" id="step">Step labels</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="graph" width="880" height="520" aria-describedby="graph-desc"></canvas>
+      </div>
+      <p id="step-note" class="step-note" role="status"></p>
+      <ul class="key" aria-label="Colors">
+        <li><i class="swatch harbor"></i> Harbor watch</li>
+        <li><i class="swatch dye"></i> Dye loft</li>
+        <li><i class="swatch chapel"></i> Unlinked bell</li>
+        <li><i class="swatch path"></i> Hop on the question</li>
+      </ul>
+    </section>
+
+    <aside class="side" aria-label="Communities and the selected node">
+      <h2>Communities</h2>
+      <div id="communities"></div>
+      <h2>Selected</h2>
+      <div id="node-card" class="node-card"></div>
+    </aside>
+  </div>
+
+  <section class="ask" aria-labelledby="ask-heading">
+    <div class="ask-head">
+      <h2 id="ask-heading">Same question, two retrievers</h2>
+      <p>Vector RAG keeps the top 2 notes. Graph RAG walks a path of two or three hops, or, for the global question, reads every community summary.</p>
+    </div>
+    <div id="questions" class="chips" role="group" aria-label="Preset questions"></div>
+    <p id="question-text" class="question-text"></p>
+    <div class="columns">
+      <article class="answer" id="vector-card" aria-live="polite">
+        <p class="kicker">Vector RAG</p>
+        <h3>Bag of words, top 2</h3>
+        <div id="vector-body"></div>
+      </article>
+      <article class="answer" id="graph-card" aria-live="polite">
+        <p class="kicker">Graph RAG</p>
+        <h3>Path, or community summaries</h3>
+        <div id="graph-body"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="corpus" aria-labelledby="corpus-heading">
+    <h2 id="corpus-heading">The eight notes</h2>
+    <p class="corpus-lead">Click a note. Sentences that produced an edge are marked.</p>
+    <div id="docs" class="docs"></div>
+  </section>
+
+  <footer>
+    <p>Local search starts at the entities a question names and walks a few hops. Global search asks a question of the whole corpus, which bag-of-words cannot aim: the words “themes” and “archive” are not in any note. GraphRAG’s paper answers that kind of question by mapping over community summaries and reducing them. Here the summaries are filled from the extracted sentences.</p>
+    <p>From <a href="https://x.com/EthanLinAI/status/2129393222158000367">@EthanLinAI’s post</a> on <a href="https://github.com/microsoft/graphrag">microsoft/graphrag</a>. The real pipeline uses a model to extract the graph, Leiden to find communities, and a model again to write summaries and answers. This page keeps the shape and does the steps with rules, so you can see where a similarity search loses a hop.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript to build the graph.</p></noscript>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

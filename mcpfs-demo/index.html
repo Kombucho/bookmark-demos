@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>mcpfs</title>
+  <meta name="description" content="A terminal with a fictional harbor MCP server mounted at /mnt/harbor. Tools are commands, resources are files, and a skill is a directory. A meter compares every tool schema with what ls and cat have actually read.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Mounted catalog</p>
+      <h1>mcpfs</h1>
+      <p class="deck">A fictional harbor desk is mounted at <code>/mnt/harbor</code>, in the shape of OpenAI’s mcpfs. Tools are commands, resources are files, and a skill is a directory. <code>ls</code> and <code>cat</code> discover what you need. Pipes compose the rest.</p>
+      <p class="banner">The layout follows <a href="https://github.com/openai/mcpfs">openai/mcpfs</a>: <code>tools/</code> executables, <code>resources/</code> from URIs, <code>skills/field-brief/SKILL.md</code>, the same bytes linked under <code>resources/skill/</code>, and a <code>search</code> command. This page does not mount FUSE, speak MCP, or run Bash. The forecasts, notes, and issues are invented. Token counts are characters divided by four.</p>
+    </div>
+  </header>
+
+  <section class="examples" aria-label="Example sessions">
+    <p class="legend">Sessions an agent might run</p>
+    <div id="examples" class="chips" role="group"></div>
+    <p id="example-blurb" class="hint">Each session clears the terminal and runs the commands for real.</p>
+  </section>
+
+  <div class="stage">
+    <section class="term" aria-label="Terminal">
+      <div class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>agent@harbor — /mnt/harbor</span>
+        <span id="term-state">stdin</span>
+      </div>
+      <div id="screen" class="screen" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form id="form" class="line" autocomplete="off">
+        <label id="prompt" class="prompt" for="line">agent@harbor:/mnt/harbor$</label>
+        <input id="line" name="line" spellcheck="false" autocapitalize="off" enterkeyhint="send" aria-label="Command">
+      </form>
+    </section>
+
+    <aside class="meter" aria-label="Context tokens">
+      <div class="meter-head">
+        <h2>Context</h2>
+        <button type="button" id="reset">Reset session</button>
+      </div>
+      <p class="meter-lead">The first number is every tool schema, the bundle an agent would be handed up front. The second is what this session has actually read: <code>ls</code>, <code>tree</code>, <code>cat</code>, <code>search</code>, and <code>--help</code>.</p>
+      <div class="pair">
+        <article>
+          <p class="kicker">All tool schemas up front</p>
+          <p class="num" id="upfront">0</p>
+          <p class="sub">five definitions</p>
+        </article>
+        <article>
+          <p class="kicker">Read via ls and cat</p>
+          <p class="num" id="read">0</p>
+          <p class="sub" id="read-sub">nothing read yet</p>
+        </article>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <div class="track"><span id="bar-up"></span></div>
+        <div class="track"><span id="bar-read"></span></div>
+      </div>
+      <p id="compare" class="compare" role="status"></p>
+      <h3>Opened</h3>
+      <ul id="opened" class="opened"></ul>
+      <p class="results">Tool results this session <b id="results">0</b> <span>tokens. Answers, not schemas.</span></p>
+    </aside>
+  </div>
+
+  <footer>
+    <p>Commands: <code>ls</code>, <code>ls -l</code>, <code>cd</code>, <code>pwd</code>, <code>cat</code>, <code>tree</code>, <code>search</code>, and the tools by name. <code>--help</code> prints one manual. <code>--pretty</code> emits JSON. Pipes: <code>grep</code> (fixed text), <code>head</code>, <code>wc -l</code>, <code>sort</code>, <code>jq-lite</code>. Tab completes a path. Up and down walk earlier commands.</p>
+    <p>From <a href="https://x.com/mathieu_brglt/status/2128986533965525300">@mathieu_brglt’s post</a> on OpenAI open-sourcing mcpfs: tools become commands, resources become files, skills become directories, and an agent discovers them with <code>ls</code> and <code>cat</code> instead of loading every schema first. The repository is <a href="https://github.com/openai/mcpfs">openai/mcpfs</a>. mcpfs is a developer demo and is not production ready. This page is a smaller simulation of that mount.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript to run the terminal.</p></noscript>
+  <script src="fs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
