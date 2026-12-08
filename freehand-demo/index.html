@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Freehand</title>
+  <meta name="description" content="A scripted side-by-side of a preset agent harness and a freehand harness. One bash tool, a short prompt, a context the agent edits, and meters for tokens, cost, and time. A strength slider changes who finishes.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Agent harness</p>
+    <h1>Freehand</h1>
+    <p class="deck">The same small task, two harnesses. One must plan, search, read every hit, edit, and test, and it carries eight tools. The other gets a short prompt, one bash tool, and a transcript it can edit. Step through the run. A slider from weak to frontier changes which one finishes, and what it spends.</p>
+  </header>
+
+  <p class="caution">Illustrative numbers. Token counts, costs, and times were chosen so the trade-off is easy to see. They are a sketch of the idea, and the prompt below is a paraphrase.</p>
+
+  <section class="controls" aria-label="Run">
+    <div>
+      <p class="legend" id="task-label">Task</p>
+      <div id="tasks" class="chips" role="group" aria-labelledby="task-label"></div>
+      <p id="brief" class="brief"></p>
+    </div>
+    <div class="strength">
+      <div class="strength-top">
+        <label for="strength">Model strength</label>
+        <output id="strength-name" for="strength">Weak</output>
+      </div>
+      <input id="strength" type="range" min="0" max="4" step="1" value="0" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-describedby="strength-hint">
+      <div class="ticks" aria-hidden="true">
+        <span>Weak</span><span>Low</span><span>Middle</span><span>High</span><span>Frontier</span>
+      </div>
+      <p id="strength-hint" class="hint"></p>
+    </div>
+    <div class="transport">
+      <button type="button" id="step">Step</button>
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </section>
+
+  <p id="lesson" class="lesson" role="status"></p>
+
+  <div class="stage">
+    <article class="col preset" id="col-preset" aria-labelledby="preset-title"></article>
+    <article class="col free" id="col-freehand" aria-labelledby="free-title"></article>
+  </div>
+
+  <p id="versus" class="versus" role="status"></p>
+
+  <footer>
+    <p>From <a href="https://github.com/microsoft/FreeHand">microsoft/FreeHand</a> and the note <a href="https://microsoft.github.io/FreeHand/">Freehand: The Bitter Lesson Comes to Agent Harnesses</a>. The harness described there is a short descriptive prompt, one bash tool, a transcript the model edits, and a meter for context, cost, and time. Preset workflows help weaker models and hold frontier ones back. This page scripts that idea on three fictional tasks. The commands, the context blocks, and the meters are illustrative.</p>
+  </footer>
+  <noscript><p class="caution">This page needs JavaScript to step through the two harnesses.</p></noscript>
+  <script src="sim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

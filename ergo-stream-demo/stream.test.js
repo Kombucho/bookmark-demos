@@ -207,7 +207,7 @@ test('the page stays local and names both posts', function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="ergo-stream-demo\/"/);
-  assert.match(index, /Ninety-one/);
+  assert.match(index, /Ninety-three/);
   assert.match(readme, /\(ergo-stream-demo\/\)/);
   assert.match(readme, /https:\/\/x\.com\/antirez\/status\/2128107259175600525/);
   assert.match(readme, /https:\/\/x\.com\/crazyMLguy\/status\/2127929490601078930/);

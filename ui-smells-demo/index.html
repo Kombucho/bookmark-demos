@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>UI smells</title>
+  <meta name="description" content="An inventory tracker with LLM UI smells switched on and off: eyebrows, leaked copy, fake badges, a purple aurora, nested cards, emoji, marketing lines, and an apothecary over-correction.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Interface critique</p>
+    <h1>UI smells</h1>
+    <p class="deck">A warehouse screen, first with the flourishes an LLM reaches for. Each switch cuts one. Hover a smell and the screen marks it. What stays is there because it tells you the stock is low, or because it is the reorder itself.</p>
+  </header>
+
+  <p class="rule">Before a flourish stays, ask whether it communicates a state change or guides attention to a high-priority action. If it does neither, cut it.</p>
+
+  <div class="layout">
+    <aside class="dock" aria-label="Smell checklist">
+      <div class="detail" aria-live="polite">
+        <p class="kicker" id="detail-kicker">Smell</p>
+        <h2 id="smell-name">Monospace eyebrows</h2>
+        <p id="smell-explain"></p>
+        <p class="question">Does this communicate a state change or guide attention to a high-priority action?</p>
+        <p id="smell-verdict"></p>
+      </div>
+      <div class="presets" role="group" aria-label="Presets">
+        <button type="button" id="show-slop">Slop</button>
+        <button type="button" id="show-clean">Clean</button>
+        <button type="button" id="show-trap">Apothecary</button>
+      </div>
+      <ul id="checks" class="checks"></ul>
+    </aside>
+
+    <section class="screen-wrap" aria-labelledby="screen-label">
+      <div class="score">
+        <div class="score-top">
+          <p class="kicker" id="screen-label">Smell score</p>
+          <p id="score-num">7 of 8</p>
+        </div>
+        <div class="track" aria-hidden="true"><span id="score-bar"></span></div>
+        <p id="score-read" role="status"></p>
+      </div>
+
+      <div class="app is-eyebrows is-leak is-badges is-aurora is-cards is-emoji is-marketing" id="app" data-hot="eyebrows">
+        <div class="blobs" data-smell="aurora" aria-hidden="true"></div>
+        <div class="shell">
+          <p class="eyebrow" data-smell="eyebrows">// 01 — INVENTORY MODULE | LIVE</p>
+          <div class="title-row">
+            <h2>
+              <span class="emo" data-smell="emoji" aria-hidden="true">📦 </span><span id="title-text">Inventory</span>
+            </h2>
+            <ul class="badges" data-smell="badges" aria-label="Decorative badges">
+              <li><i></i> ACTIVE</li>
+              <li><i></i> SYNCED</li>
+              <li><i></i> SYSTEM READY</li>
+              <li><i></i> VERIFIED</li>
+            </ul>
+          </div>
+          <p class="leak" data-smell="leak">100% Client-Side Processing · Built with vanilla JS · Real services, no mocks</p>
+          <p class="folio" data-smell="overcorrect">Northline &amp; Co. · Druggists · Est. MDCCCXLII</p>
+          <p class="sub" id="app-sub"></p>
+          <div class="panel">
+            <p class="eyebrow" data-smell="eyebrows">// BIN LEDGER</p>
+            <div class="toolbar">
+              <label class="search-label" for="q">Search
+                <input id="q" type="search" name="q" placeholder="Name, SKU, or bin" autocomplete="off">
+              </label>
+              <label class="low-only"><input id="low" type="checkbox"> Low stock only</label>
+            </div>
+            <p id="count" class="count"></p>
+            <div class="head" id="head" aria-hidden="true"></div>
+            <div id="rows"></div>
+            <p id="empty" class="empty" hidden>Nothing matches.</p>
+          </div>
+          <p class="tip" id="app-tip"><span class="emo" data-smell="emoji" aria-hidden="true">✨ </span><span id="tip-text"></span></p>
+        </div>
+      </div>
+      <p class="kept">Low and Reorder stay on the clean screen. They mark stock that is short, and the action that follows.</p>
+    </section>
+  </div>
+
+  <footer>
+    <p>From <a href="https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb">LLM UI Smells &amp; How to Avoid Them</a> by birep, discussed on <a href="https://news.ycombinator.com/item?id=50783703">Hacker News</a>. The gist asks, before any flourish stays, whether it communicates a state change or guides attention to a high-priority action. Among the smells: monospace eyebrows, leaked context, fake telemetry, the purple aurora, card inception, emoji decoration, performative marketing copy, and the over-correction that follows. The line this page borrows for the last switch: an enterprise inventory tracker shouldn’t look like a 19th-century apothecary catalogue.</p>
+  </footer>
+  <noscript><p class="rule">This page needs JavaScript to switch the smells.</p></noscript>
+  <script src="smells.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
