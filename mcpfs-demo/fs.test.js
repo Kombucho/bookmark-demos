@@ -126,7 +126,7 @@ test('the page stays local and credits the post', () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="mcpfs-demo\/"/);
-  assert.match(index, /Ninety-three/);
+  assert.match(index, /Ninety-five/);
   assert.match(readme, /\(mcpfs-demo\/\)/);
   assert.match(readme, /https:\/\/x\.com\/mathieu_brglt\/status\/2128986533965525300/);
   assert.match(workflow, /mcpfs-demo\/fs\.test\.js/);

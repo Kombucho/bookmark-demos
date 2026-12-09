@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Shearing layers</title>
+  <meta name="description" content="A time scrubber ages a building at Stewart Brand’s six rates and a fictional brand at four. A rebrand either edits forty hard-coded pages or one token line. An interpretation of Design in 4D.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Design in 4D · an interpretation</p>
+    <h1>Shearing layers</h1>
+    <p class="deck">One scrubber runs the clock. A building shears the way Stewart Brand described: the ground stays, the frame stays, the facade moves on a long cycle, and the furniture moves today. Beside it, Halden, a fictional mill, gets the same treatment. The name holds. Tokens change every quarter. Pages change every week. Content changes every day.</p>
+  </header>
+
+  <p class="note">A seam is where a fast layer has copied a slow one. A colour hard-coded in forty pages means forty edits. The same colour in one token means one line. This page is an interpretation of the article. The six building rates are Brand’s. The four brand rates are this page’s reading.</p>
+
+  <section class="clock" aria-labelledby="clock-heading">
+    <div class="clock-head">
+      <h2 id="clock-heading">Years</h2>
+      <p id="when" aria-live="polite">Year 0, day 0</p>
+    </div>
+    <label class="slider">
+      <span class="sr">Year scrubber, one day per step, from year 0 to year 24</span>
+      <input id="day" type="range" min="0" max="8760" value="0" step="1" aria-valuemin="0" aria-valuemax="8760" aria-valuenow="0" aria-valuetext="Year 0, day 0">
+    </label>
+    <div class="ticks" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="jumps" role="group" aria-label="Step the clock">
+      <button type="button" data-step="-365">−1 year</button>
+      <button type="button" data-step="1">+1 day</button>
+      <button type="button" data-step="7">+1 week</button>
+      <button type="button" data-step="91">+1 quarter</button>
+      <button type="button" data-step="365">+1 year</button>
+      <button type="button" id="play" aria-pressed="false">Play</button>
+    </div>
+    <p class="play-note">Play steps a month at a time, so the slow layers can be seen holding still.</p>
+  </section>
+
+  <section class="stacks" aria-label="Layers on the same clock">
+    <div>
+      <h2>The building</h2>
+      <p class="lead">Stewart Brand’s six rates, from <cite>How Buildings Learn</cite>. Stuff moves every day. The frame does not, inside this window.</p>
+      <div id="building" class="stack"></div>
+    </div>
+    <div>
+      <h2>The brand</h2>
+      <p class="lead">Halden, read as a building. Name and identity stay slow. Tokens move each quarter. Pages move weekly. Content moves daily.</p>
+      <div id="brand" class="stack"></div>
+    </div>
+  </section>
+
+  <section class="rebrand" aria-labelledby="rebrand-heading">
+    <div class="rebrand-head">
+      <h2 id="rebrand-heading">What a rebrand touches</h2>
+      <p id="quarter"></p>
+    </div>
+    <div class="switch" role="group" aria-label="How the colour is handed off">
+      <button type="button" id="mode-handoff" aria-pressed="true">Skin-only handoff, PNGs and a PDF</button>
+      <button type="button" id="mode-tokens" aria-pressed="false">Brand-as-code kit, tokens</button>
+    </div>
+    <div class="switch secondary" role="group" aria-label="Seams">
+      <button type="button" id="seams" aria-pressed="false">Highlight seams</button>
+      <button type="button" id="leaks" aria-pressed="false">Three pages still paste the hex</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <p id="cost-line"></p>
+    <pre id="diff" tabindex="0"></pre>
+    <p id="seam-note"></p>
+    <h3 id="files-heading">Touched files</h3>
+    <ul id="files" aria-labelledby="files-heading"></ul>
+    <div id="grid" class="grid" role="list" aria-label="Forty mock pages"></div>
+  </section>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>An interpretation of <a href="https://x.com/stackedlol/status/2130358578259296342">@stackedlol’s article, Design in 4D</a>. The article is about designing with time in mind, brand engineering rather than a skin handed over as pictures. The six rates on the building — site forever, structure 30–300 years, skin about 20 years, services 7–15 years, space plan about 3 years, stuff daily — are Stewart Brand’s shearing layers, from <cite>How Buildings Learn</cite>. Services are drawn at 10 years and structure at 60, inside those bands. The brand mapping (name and identity slow, tokens and components every quarter, pages weekly, content daily) is this page’s reading of the article. Halden, the mill, and the forty pages are fictional.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to run the clock and count the edits.</p></noscript>
+  <script src="layers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
