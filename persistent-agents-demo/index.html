@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Persistent brief</title>
+  <meta name="description" content="A simulated sales-brief agent with a standing goal. Events wake it, it resumes from memory, an eval climbs as lessons stick, and a policy table gives a rep and an intern different actions. An independent illustration of LangChain’s paper. Not affiliated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simulated · not affiliated with LangChain</p>
+    <h1>Persistent brief</h1>
+    <p class="deck">Brief keeps one goal for Pell &amp; Co, a fictional outfitter: turn each new lead into a brief the rep can approve. A run ends. The goal, the checkpoint, and the lessons stay. The next event wakes the same thread.</p>
+  </header>
+
+  <p class="fiction">Every name, lead, score, and rule on this page is simulated. An independent illustration of the paper’s ideas. LangChain did not make this page. No model is called.</p>
+
+  <section class="goal" aria-labelledby="goal-heading">
+    <p class="kicker" id="goal-heading">Standing goal</p>
+    <p id="goal-text"></p>
+    <p id="goal-metric"></p>
+  </section>
+
+  <section class="lenses" aria-label="Three lenses on this run">
+    <article>
+      <h2>Designed</h2>
+      <p id="lens-designed"></p>
+    </article>
+    <article>
+      <h2>Observed</h2>
+      <p id="lens-observed"></p>
+    </article>
+    <article>
+      <h2>Governed</h2>
+      <p id="lens-governed"></p>
+    </article>
+  </section>
+
+  <div class="desk">
+    <div class="main-col">
+      <section aria-labelledby="wake-heading">
+        <h2 id="wake-heading">Wake it</h2>
+        <p class="help">Each button is an event. The agent resumes from the checkpoint instead of starting blank.</p>
+        <div class="switch" role="group" aria-label="Events that wake the agent">
+          <button type="button" id="ev-lead">New lead</button>
+          <button type="button" id="ev-slack">Slack from Mara</button>
+          <button type="button" id="ev-reply">Email reply</button>
+          <button type="button" id="ev-heart">Heartbeat</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="draft-heading">
+        <h2 id="draft-heading">Current brief</h2>
+        <p id="draft-meta"></p>
+        <blockquote id="draft-body"></blockquote>
+      </section>
+
+      <section aria-labelledby="trace-heading">
+        <h2 id="trace-heading">Run log</h2>
+        <p class="help">A trace is the record of a wake: the resume, the context the harness loaded, the policy check, and the score after.</p>
+        <div id="trace"></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="memory-heading">
+        <h2 id="memory-heading">Memory</h2>
+        <p id="checkpoint"></p>
+        <ul id="lessons"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="eval-heading">
+        <h2 id="eval-heading">Simulated eval</h2>
+        <p class="score" id="score"></p>
+        <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-label="Simulated eval, 40 out of 100">
+          <span id="meter-bar"></span>
+        </div>
+        <p id="eval-note"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="who-heading">
+        <h2 id="who-heading">Who is asking</h2>
+        <div class="switch" role="group" aria-label="Who is asking">
+          <button type="button" id="actor-rep" aria-pressed="true">Mara Voss, rep</button>
+          <button type="button" id="actor-intern" aria-pressed="false">Jules Adeyemi, intern</button>
+        </div>
+        <div class="switch" role="group" aria-label="Governance">
+          <button type="button" id="gov-on" aria-pressed="true">Policy enforced</button>
+          <button type="button" id="gov-off" aria-pressed="false">Prompt only</button>
+        </div>
+        <p class="help" id="gov-line"></p>
+        <div class="switch" role="group" aria-label="Actions to attempt">
+          <button type="button" data-action="approve">Approve draft</button>
+          <button type="button" data-action="send_email">Send email</button>
+          <button type="button" data-action="export_contacts">Export contacts</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="policy-heading">
+        <h2 id="policy-heading">Policy table</h2>
+        <div class="scroll" id="policy"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="deny-heading">
+        <h2 id="deny-heading">Denied attempts</h2>
+        <ul id="denials"></ul>
+        <h2 class="sub">Unenforced attempts</h2>
+        <ul id="audit"></ul>
+      </section>
+
+      <button type="button" id="reset" class="reset">Reset the thread</button>
+    </aside>
+  </div>
+
+  <footer>
+    <p class="source-kicker">Source</p>
+    <p>An independent illustration of <a href="https://www.langchain.com/blog/building-persistent-agents">Building Persistent Agents</a> by Sydney Runkle and Victor Moreira, 8 December 2026. The paper’s persistent agent works toward a goal that outlasts any single run, stays always-on and wakes on events, gets better from past runs, and works across people and surfaces. It describes three lenses: designed behavior (a context-managing harness and a reliable runtime), observed behavior (traces and evals), and governed behavior (permissions enforced deterministically, per person). The sales-brief scene echoes the paper’s GTM agent example. Pell &amp; Co, Mara Voss, Jules Adeyemi, the leads, the scores, and this policy table are simulated. This page is not affiliated with LangChain, and it does not run LangSmith.</p>
+  </footer>
+  <noscript><p class="deck">This page needs JavaScript to wake the agent and apply the policy table.</p></noscript>
+  <script src="agent.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
