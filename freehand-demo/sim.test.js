@@ -123,7 +123,7 @@ test("the page stays local and credits Freehand", () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="freehand-demo\/"/);
-  assert.match(index, /Ninety-five/);
+  assert.match(index, /Ninety-seven/);
   assert.match(readme, /\(freehand-demo\/\)/);
   assert.match(readme, /https:\/\/github\.com\/microsoft\/FreeHand/);
   assert.match(workflow, /freehand-demo\/sim\.test\.js/);

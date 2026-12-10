@@ -141,7 +141,7 @@ test("the page stays local, simulated, and unaffiliated", function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="persistent-agents-demo\/"/);
-  assert.match(index, /Ninety-five/);
+  assert.match(index, /Ninety-seven/);
   assert.match(readme, /\(persistent-agents-demo\/\)/);
   assert.match(readme, /https:\/\/www\.langchain\.com\/blog\/building-persistent-agents/);
   assert.match(workflow, /persistent-agents-demo\/agent\.test\.js/);

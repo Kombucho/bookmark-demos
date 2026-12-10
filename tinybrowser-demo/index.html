@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Tiny browser</title>
+  <meta name="description" content="A simulated page pipeline. Edit a small HTML page and watch tokens, a DOM tree, computed style, layout boxes, and a painted canvas. A fake CDP console answers three methods. Not tinybrowser.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simulated pipeline · not tinybrowser</p>
+    <h1>Tiny browser</h1>
+    <p class="deck">Type a small page. The same source becomes tokens, a tree, computed style, boxes, and a canvas. The console sends three CDP methods at that tree.</p>
+  </header>
+
+  <p class="fiction">A simplified simulation. This is not tinybrowser. It does not load the wasm, open a socket, or paint with tiny-skia. Selectors are type, class, id, and descendants. Lengths are px. There is no flex, no grid, no images, and no JavaScript in the page you type. Padding, border, width, and height apply to blocks. Inlines keep color, size, and weight.</p>
+
+  <div class="bench">
+    <section class="source" aria-labelledby="source-heading">
+      <div class="section-head">
+        <h2 id="source-heading">Source</h2>
+        <div id="presets" class="presets" role="group" aria-label="Sample pages"></div>
+      </div>
+      <label class="sr" for="source">HTML and CSS</label>
+      <textarea id="source" spellcheck="false" aria-describedby="errors"></textarea>
+      <label class="field" for="viewport">Viewport
+        <input id="viewport" type="range" min="240" max="640" value="420">
+        <span id="viewport-val">420</span>
+      </label>
+      <ul id="errors" class="errors"></ul>
+    </section>
+
+    <section class="stage" id="panel-paint" aria-labelledby="paint-heading">
+      <div class="section-head">
+        <h2 id="paint-heading">Paint</h2>
+        <div class="stage-actions">
+          <button type="button" id="walk">Walk the pipeline</button>
+          <label class="check"><input id="boxes" type="checkbox" checked> Layout boxes</label>
+        </div>
+      </div>
+      <ol class="pipeline" id="pipeline">
+        <li><button type="button" data-stage="tokens">Tokens <span id="n-tokens"></span></button></li>
+        <li><button type="button" data-stage="dom">DOM <span id="n-dom"></span></button></li>
+        <li><button type="button" data-stage="style">Style <span id="n-style"></span></button></li>
+        <li><button type="button" data-stage="layout">Layout <span id="n-layout"></span></button></li>
+        <li><button type="button" data-stage="paint" aria-current="true">Paint <span id="n-paint"></span></button></li>
+      </ol>
+      <div class="frame" id="frame">
+        <canvas id="paint"></canvas>
+        <canvas id="overlay" aria-label="Painted page. Click a box to select its node."></canvas>
+      </div>
+      <p class="caption">Painted by this page. Not a screenshot from tinybrowser.</p>
+    </section>
+  </div>
+
+  <div class="stages">
+    <section id="panel-tokens" aria-labelledby="tokens-heading">
+      <h2 id="tokens-heading">Tokens</h2>
+      <div id="tokens" class="tokens"></div>
+    </section>
+    <section id="panel-dom" aria-labelledby="dom-heading">
+      <h2 id="dom-heading">DOM</h2>
+      <div id="dom"></div>
+    </section>
+    <section id="panel-style" aria-labelledby="style-heading">
+      <h2 id="style-heading">Style</h2>
+      <div id="style-panel"></div>
+    </section>
+    <section id="panel-layout" aria-labelledby="layout-heading">
+      <h2 id="layout-heading">Layout</h2>
+      <div id="layout" class="layout-list"></div>
+    </section>
+  </div>
+
+  <section class="console" aria-labelledby="console-heading">
+    <div class="section-head">
+      <h2 id="console-heading">CDP console</h2>
+      <button type="button" id="clear-log">Clear</button>
+    </div>
+    <p class="help">Fake Chrome DevTools Protocol, answered by the toy engine. <code>DOM.getDocument</code>, <code>Page.captureScreenshot</code>, and <code>Runtime.evaluate</code>. Try <code>Runtime.evaluate document.querySelector("h1").textContent</code>.</p>
+    <div class="quick">
+      <button type="button" data-cmd="DOM.getDocument">DOM.getDocument</button>
+      <button type="button" data-cmd="Page.captureScreenshot">Page.captureScreenshot</button>
+      <button type="button" data-cmd="Runtime.evaluate document.body.innerText">Runtime.evaluate</button>
+    </div>
+    <ol id="log" class="log" aria-live="polite"></ol>
+    <form id="console-form">
+      <label class="sr" for="cmd">Command</label>
+      <input id="cmd" autocomplete="off" spellcheck="false" placeholder="DOM.getDocument">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/ericc_ch/status/2128929343074443642">@ericc_ch’s post</a> and <a href="https://ericc.ch/posts/introducing-tinybrowser/">Introducing tinybrowser</a>. tinybrowser is an experimental browser, about 20MB, that speaks the Chrome DevTools Protocol and W3C WebDriver so Playwright can drive it, and that also compiles to wasm. The live engine is at <a href="https://tinybrowser.ericc.ch/">tinybrowser.ericc.ch</a>. The source is <a href="https://github.com/tinybrowser-dev/tinybrowser">tinybrowser-dev/tinybrowser</a>.</p>
+    <p>This page does not run that engine. The tokenizer, the tree, the cascade, the boxes, and the canvas are a small subset written here. The console only pretends to be CDP.</p>
+  </footer>
+  <noscript><p class="fiction">This page needs JavaScript. It still would not load tinybrowser.</p></noscript>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

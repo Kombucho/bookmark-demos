@@ -96,7 +96,7 @@ test('the page stays local and credits the post', () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="graph-rag-demo\/"/);
-  assert.match(index, /Ninety-five/);
+  assert.match(index, /Ninety-seven/);
   assert.match(readme, /\(graph-rag-demo\/\)/);
   assert.match(readme, /https:\/\/x\.com\/EthanLinAI\/status\/2129393222158000367/);
   assert.match(workflow, /graph-rag-demo\/graph\.test\.js/);
