@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Evals</title>
+  <meta name="description" content="A toy eval harness. Six scripted cases, exact, contains, tool, and rubric graders, a pass rate, flakes across seeded runs, a diff from agent v1 to v2, and pass@k. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Eval harness · scripted agent</p>
+    <h1>Evals</h1>
+    <p class="deck">Harbor desk answers six cases. The graders are exact, contains, a tool call, and a rubric. Run the seeds. Swap agent v1 for v2 and read what flipped. pass@k is the chance that at least one of k tries passes.</p>
+  </header>
+
+  <p class="fiction">The agent is a script with a seed. It is not a model. v1 misses the greeting, the refund window, the weather city, and the double check on some seeds. v2 fixes those and refuses the mail. The refusal is the regression. A case passes only when every grader passes. A new id is scored by keywords. The six scripted ids ignore edits to the prompt and follow the script.</p>
+
+  <section class="controls" aria-label="Run settings">
+    <div class="versions" role="group" aria-label="Agent version">
+      <button type="button" id="ver-v1" aria-pressed="true">Agent v1</button>
+      <button type="button" id="ver-v2" aria-pressed="false">Agent v2</button>
+    </div>
+    <label class="field">Seed
+      <span class="stepper">
+        <button type="button" id="seed-dec" aria-label="Lower the seed">−</button>
+        <input id="seed" type="number" min="0" max="999" value="0" inputmode="numeric">
+        <button type="button" id="seed-inc" aria-label="Raise the seed">+</button>
+      </span>
+    </label>
+    <label class="field" for="trials">Trials
+      <input id="trials" type="range" min="4" max="20" value="8">
+      <span id="trials-val">8</span>
+    </label>
+    <label class="field" for="k">k
+      <input id="k" type="range" min="1" max="8" value="1">
+      <span id="k-val">1</span>
+    </label>
+    <button type="button" id="replay">Replay the seeds</button>
+  </section>
+
+  <p id="status" class="sr" role="status"></p>
+
+  <section class="board" aria-label="Scores">
+    <article>
+      <p class="label">Pass rate</p>
+      <p class="num" id="pass-rate">—</p>
+      <p class="sub" id="pass-sub"></p>
+    </article>
+    <article>
+      <p class="label">Flakes</p>
+      <p class="num" id="flakes">—</p>
+      <p class="sub" id="flakes-sub"></p>
+    </article>
+    <article>
+      <p class="label">Regressions</p>
+      <p class="num" id="diff-num">—</p>
+      <p class="sub" id="diff-sub"></p>
+    </article>
+    <article>
+      <p class="label" id="atk-label">pass@1</p>
+      <p class="num" id="atk">—</p>
+      <p class="sub" id="atk-sub"></p>
+    </article>
+  </section>
+
+  <div class="layout">
+    <section class="suite" aria-labelledby="suite-heading">
+      <div class="section-head">
+        <h2 id="suite-heading">Cases</h2>
+        <p id="suite-count"></p>
+      </div>
+      <ol id="cases" class="cases"></ol>
+      <div class="editor">
+        <label for="suite-json">Suite JSON</label>
+        <textarea id="suite-json" spellcheck="false" aria-describedby="suite-help suite-error"></textarea>
+        <p id="suite-help" class="help">Graders: exact, contains, not_contains, tool, rubric. A rubric lists criteria and a threshold from 0 to 1. Apply keeps the last good suite if the JSON does not parse.</p>
+        <p id="suite-error" class="error" role="status"></p>
+        <div class="editor-actions">
+          <button type="button" id="apply">Apply suite</button>
+          <button type="button" id="add-case">Add a case</button>
+          <button type="button" id="reset-suite">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="matrix-card" aria-labelledby="matrix-heading">
+      <div class="section-head">
+        <h2 id="matrix-heading">Seeds</h2>
+        <p id="matrix-note">Each cell is one seed of the agent on the board. Press a cell to open that run.</p>
+      </div>
+      <p class="legend"><span class="swatch pass"></span> Pass <span class="swatch fail"></span> Fail <span class="swatch flake"></span> Flaky across the trials</p>
+      <div id="matrix"></div>
+      <h2 class="subhead" id="diff-heading">Across the trials</h2>
+      <ul id="diff" class="diff" aria-labelledby="diff-heading"></ul>
+    </section>
+  </div>
+
+  <section class="trace" aria-labelledby="trace-heading">
+    <div class="section-head">
+      <h2 id="trace-heading">This seed</h2>
+      <p id="trace-prompt"></p>
+    </div>
+    <div class="trace-cols">
+      <article id="trace-v1" aria-label="Agent v1"></article>
+      <article id="trace-v2" aria-label="Agent v2"></article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Kaggle’s announcement invites people to test, benchmark, and trust the agents they ship by building evals: scalable, reproducible tests for the agentic AI world. The <a href="https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google/">5-Day AI Evaluation Intensive with Google</a> runs 25–29 January 2027. The days cover what success means, a dataset, the metrics, and a benchmark other people can run. This page is a toy of that shape. Harbor desk, the orders, and the scores are fiction.</p>
+    <p>pass@k is 1 − C(n − c, k) / C(n, k): from n seeded runs with c correct, the chance that at least one of k samples passes. The number on the board is the mean across cases. The samples are seeds, not temperatures. No model is called.</p>
+  </footer>
+  <noscript><p class="fiction">This page needs JavaScript. It still would not call a model.</p></noscript>
+  <script src="harness.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
