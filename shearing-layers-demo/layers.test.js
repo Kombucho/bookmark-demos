@@ -116,7 +116,7 @@ test("three pasted pages are seams in the kit, and a new quarter does not add fi
   assert.equal(layers.joints("handoff", false).find(function (joint) { return joint.after === "pages"; }).state, "glued");
 });
 
-test("the page stays local and the index counts ninety-seven", function () {
+test("the page stays local and the index counts the catalog", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
   const app = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
@@ -134,7 +134,7 @@ test("the page stays local and the index counts ninety-seven", function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="shearing-layers-demo\/"/);
-  assert.match(index, /Ninety-seven/);
+  require("../catalog-count").assertCatalogCount(assert, index, readme);
   assert.match(readme, /\(shearing-layers-demo\/\)/);
   assert.match(readme, /https:\/\/x\.com\/stackedlol\/status\/2130358578259296342/);
   assert.match(workflow, /shearing-layers-demo\/layers\.test\.js/);

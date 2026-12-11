@@ -1,0 +1,19 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const catalog = require('./catalog-count');
+
+test('the spelled count follows the number of demo cards', function () {
+  assert.equal(catalog.spell(0), 'zero');
+  assert.equal(catalog.spell(8), 'eight');
+  assert.equal(catalog.spell(17), 'seventeen');
+  assert.equal(catalog.spell(20), 'twenty');
+  assert.equal(catalog.spell(98), 'ninety-eight');
+  assert.equal(catalog.catalogLabel(98), 'Ninety-eight');
+  assert.throws(function () { catalog.spell(100); }, RangeError);
+
+  const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
+  catalog.assertCatalogCount(assert, index, readme);
+});

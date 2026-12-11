@@ -174,7 +174,7 @@ test('the page stays local and says it is not tinybrowser', function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*800px/);
   assert.match(index, /href="tinybrowser-demo\/"/);
-  assert.match(index, /Ninety-seven/);
+  require('../catalog-count').assertCatalogCount(assert, index, readme);
   assert.match(readme, /\(tinybrowser-demo\/\)/);
   assert.match(readme, /https:\/\/github\.com\/tinybrowser-dev\/tinybrowser/);
   assert.match(workflow, /tinybrowser-demo\/engine\.test\.js/);

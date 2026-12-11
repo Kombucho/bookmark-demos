@@ -187,7 +187,7 @@ test('an edited suite is parsed, and a new id uses the keyword policy', function
   assert.equal(harness.runCase('v1', empty.cases[0], 0).pass, true);
 });
 
-test('the page stays local and the index counts ninety-seven', function () {
+test('the page stays local and the index counts the catalog', function () {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
   const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
@@ -204,7 +204,7 @@ test('the page stays local and the index counts ninety-seven', function () {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*800px/);
   assert.match(index, /href="evals-demo\/"/);
-  assert.match(index, /Ninety-seven/);
+  require('../catalog-count').assertCatalogCount(assert, index, readme);
   assert.match(readme, /\(evals-demo\/\)/);
   assert.match(readme, /5-day-ai-evaluation-intensive-course-with-google/);
   assert.match(workflow, /evals-demo\/harness\.test\.js/);
