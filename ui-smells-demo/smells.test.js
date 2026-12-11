@@ -71,7 +71,7 @@ test("the page stays local and credits the gist", () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width:\s*860px/);
   assert.match(index, /href="ui-smells-demo\/"/);
-  assert.match(index, /Ninety-seven/);
+  require("../catalog-count").assertCatalogCount(assert, index, readme);
   assert.match(readme, /\(ui-smells-demo\/\)/);
   assert.match(readme, /https:\/\/gist\.github\.com\/birep\/bb865b2799d3f86d55fde62d7911afbb/);
   assert.match(workflow, /ui-smells-demo\/smells\.test\.js/);

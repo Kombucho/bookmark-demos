@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Monte desk</title>
+  <meta name="description" content="A synthetic tick tape for a fictional pair. Momentum, mean reversion, and a cross-venue spread combine into paper orders, with a blotter and an equity curve. Not the monte engine, and not advice.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Synthetic tape · not advice</p>
+    <h1>Monte desk</h1>
+    <p class="deck">LUMEN is a fictional name. It prints on two toy desks, Pier and Wharf. Momentum, mean reversion, and the gap between the desks each switch on and take a weight. The mix is a paper position: long one, flat, or short one. A fill takes Pier’s ask or bid, plus a fee you set.</p>
+  </header>
+
+  <p class="caution">Synthetic ticks, drawn in the page. This page does not speak to a venue, and it is not the Rust engine, the parsers, or the order entry in <a href="https://github.com/monad-xyz/monte">monte</a>. Not financial advice. Nothing is loaded from the network.</p>
+
+  <section class="controls" aria-label="Tape">
+    <div class="transport">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="pause">Pause</button>
+      <button type="button" id="step">Step</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="reroll" class="ghost">New tape</button>
+    </div>
+    <div class="knobs">
+      <label class="seed" for="seed">Seed
+        <input id="seed" inputmode="numeric" value="20261211" autocomplete="off">
+      </label>
+      <label class="slider" for="threshold">Entry band
+        <output id="threshold-out" for="threshold">0.30</output>
+        <input id="threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.30">
+      </label>
+      <label class="slider" for="fee">Fee, bps
+        <output id="fee-out" for="fee">2</output>
+        <input id="fee" type="range" min="0" max="25" step="0.5" value="2">
+      </label>
+      <fieldset class="speeds">
+        <legend>Speed</legend>
+        <label><input type="radio" name="speed" value="1">1×</label>
+        <label><input type="radio" name="speed" value="4" checked>4×</label>
+        <label><input type="radio" name="speed" value="12">12×</label>
+      </fieldset>
+    </div>
+    <div class="presets" role="group" aria-label="Signal sets">
+      <button type="button" data-preset="mix" aria-pressed="true">Mix</button>
+      <button type="button" data-preset="momentum" aria-pressed="false">Momentum</button>
+      <button type="button" data-preset="reversion" aria-pressed="false">Fade</button>
+      <button type="button" data-preset="spread" aria-pressed="false">Spread</button>
+    </div>
+    <p id="motion-note" class="hint" hidden>Reduced motion is on. The whole tape is drawn. Step walks it one tick at a time.</p>
+  </section>
+
+  <section class="signals" aria-label="Signals">
+    <article class="signal" id="card-momentum">
+      <header>
+        <label class="check" for="on-momentum">
+          <input id="on-momentum" type="checkbox" checked>
+          Momentum
+        </label>
+        <output id="val-momentum" for="on-momentum">—</output>
+      </header>
+      <p>Pier’s mid against its price a few ticks back. Rising is positive. A negative weight fades the rise.</p>
+      <label class="slider" for="weight-momentum">Weight
+        <output id="weight-momentum-out" for="weight-momentum">+1.00</output>
+        <input id="weight-momentum" type="range" min="-2" max="2" step="0.05" value="1">
+      </label>
+      <label class="slider" for="window-momentum">Window
+        <output id="window-momentum-out" for="window-momentum">16</output>
+        <input id="window-momentum" type="range" min="2" max="80" step="1" value="16">
+      </label>
+      <div class="bar" aria-hidden="true"><i id="bar-momentum"></i></div>
+    </article>
+    <article class="signal" id="card-reversion">
+      <header>
+        <label class="check" for="on-reversion">
+          <input id="on-reversion" type="checkbox" checked>
+          Mean reversion
+        </label>
+        <output id="val-reversion" for="on-reversion">—</output>
+      </header>
+      <p>Pier’s mid against its recent average. Below the average is positive, so the mix wants to buy the dip.</p>
+      <label class="slider" for="weight-reversion">Weight
+        <output id="weight-reversion-out" for="weight-reversion">+0.35</output>
+        <input id="weight-reversion" type="range" min="-2" max="2" step="0.05" value="0.35">
+      </label>
+      <label class="slider" for="window-reversion">Window
+        <output id="window-reversion-out" for="window-reversion">40</output>
+        <input id="window-reversion" type="range" min="2" max="80" step="1" value="40">
+      </label>
+      <div class="bar" aria-hidden="true"><i id="bar-reversion"></i></div>
+    </article>
+    <article class="signal" id="card-spread">
+      <header>
+        <label class="check" for="on-spread">
+          <input id="on-spread" type="checkbox" checked>
+          Spread
+        </label>
+        <output id="val-spread" for="on-spread">—</output>
+      </header>
+      <p>Wharf’s mid minus Pier’s, over a short window. Pier cheap versus Wharf is positive.</p>
+      <label class="slider" for="weight-spread">Weight
+        <output id="weight-spread-out" for="weight-spread">+0.50</output>
+        <input id="weight-spread" type="range" min="-2" max="2" step="0.05" value="0.5">
+      </label>
+      <label class="slider" for="window-spread">Window
+        <output id="window-spread-out" for="window-spread">4</output>
+        <input id="window-spread" type="range" min="2" max="80" step="1" value="4">
+      </label>
+      <div class="bar" aria-hidden="true"><i id="bar-spread"></i></div>
+    </article>
+  </section>
+
+  <ol class="pipe" aria-label="From tick to paper order">
+    <li>
+      <span class="kicker">Feed</span>
+      <b id="pipe-feed">Pier —</b>
+      <small id="pipe-wharf">Wharf —</small>
+    </li>
+    <li>
+      <span class="kicker">Signals</span>
+      <b id="pipe-signals">—</b>
+      <small>the ones switched on</small>
+    </li>
+    <li>
+      <span class="kicker">Mix</span>
+      <b id="pipe-score">—</b>
+      <small id="pipe-band">band ±0.30</small>
+    </li>
+    <li>
+      <span class="kicker">Paper order</span>
+      <b id="pipe-order">Flat</b>
+      <small id="pipe-fill">no fill on this tick</small>
+    </li>
+  </ol>
+
+  <section class="stage" aria-labelledby="chart-heading">
+    <div class="stage-head">
+      <h2 id="chart-heading">Tape and paper book</h2>
+      <p class="schematic">Pier is the line the orders hit. Wharf is dashed and only feeds the spread. A triangle is a fill. Below, the paper book against buying one lot at the open and holding it. Marks, not money.</p>
+    </div>
+    <figure>
+      <canvas id="chart" role="img" aria-labelledby="chart-label" tabindex="0"></canvas>
+      <p id="chart-label" class="visually-hidden">Synthetic Pier and Wharf tape with paper fills and an equity curve.</p>
+      <figcaption id="hover-read">Drag the tape to move the playhead. Space plays. Right arrow steps.</figcaption>
+    </figure>
+    <dl class="stats" id="stats">
+      <div><dt>Tick</dt><dd id="stat-tick">0</dd></div>
+      <div><dt>Score</dt><dd id="stat-score">0.00</dd></div>
+      <div><dt>Position</dt><dd id="stat-pos">Flat</dd></div>
+      <div><dt>Paper book</dt><dd id="stat-equity">0.00</dd></div>
+      <div><dt>Hold one</dt><dd id="stat-bh">0.00</dd></div>
+      <div><dt>Fees</dt><dd id="stat-fees">0.00</dd></div>
+      <div><dt>Fills</dt><dd id="stat-trades">0</dd></div>
+      <div><dt>Drawdown</dt><dd id="stat-dd">0.00</dd></div>
+    </dl>
+    <p id="compare" class="compare" role="status"></p>
+  </section>
+
+  <section class="blotter-wrap" aria-labelledby="blotter-heading">
+    <h2 id="blotter-heading">Blotter</h2>
+    <p class="schematic">Paper fills up to the playhead, newest first. Quantity 2 is a flip from short to long, or the other way, filled at one touch.</p>
+    <div class="scroll">
+      <table class="blotter">
+        <thead>
+          <tr>
+            <th>Tick</th>
+            <th>Side</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Fee</th>
+            <th>Score</th>
+            <th>Position</th>
+          </tr>
+        </thead>
+        <tbody id="blotter"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p id="status" class="visually-hidden" aria-live="polite"></p>
+
+  <footer>
+    <p>From <a href="https://x.com/keoneHD/status/2130471115718074863">@keoneHD’s post</a> and <a href="https://github.com/monad-xyz/monte">monad-xyz/monte</a>. Monte ships market-data parsers, order entry, and a way to define signals and build strategies around them. The same Rust path runs in replay and on a live venue. Docs live at <a href="https://monte.trade/">monte.trade</a>. This page is a sketch of that shape: a made-up feed, three signals, a weighted mix, and a paper blotter. It does not parse a venue and it does not send an order.</p>
+  </footer>
+  <noscript><p class="caution">This page needs JavaScript to run the paper desk.</p></noscript>
+  <script src="book.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
