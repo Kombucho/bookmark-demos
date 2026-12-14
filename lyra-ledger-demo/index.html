@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Lyra ledger</title>
+  <meta name="description" content="A simulated Lyra-326M training run. Scrub the tokens, watch a dashboard spike to 35.2, open nine failure-ledger marks, and read a capital-of-France line that changes, including Luxembourg at 1.5B tokens.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">PTL-1 · NINE-SEVEN · simulated run</p>
+    <h1>Lyra ledger</h1>
+    <p class="deck">Scrub 6.4 billion tokens on one 8 GB card. The true loss falls from ln(16,384). The dashboard spikes to 35.2 when it forgets to divide by eight. Nine ledger marks light up along the way, and the capital of France changes — at 1.5B tokens the documented sample says Luxembourg.</p>
+  </header>
+
+  <p class="caution">Simulated curve, pinned to the repository’s ends: ln(16,384) at step 0, and 2.3213 at the 6.4B-token budget. It is not a training log. A mark is placed where the ledger gives a count. The others are placed so the scrubber can reach them, and each caption says so. Fluency and fact scores are simulated too.</p>
+
+  <section class="meters" id="meters" aria-label="Run meters"></section>
+
+  <section class="scope" aria-label="Loss chart">
+    <div class="scope-head">
+      <p class="scope-kicker">RTX 3060 Ti · 8 GB · about 10,000 tok/s · 32 GB RAM</p>
+      <div class="legend-row">
+        <span><i class="swatch true"></i> True loss</span>
+        <span><i class="swatch spike"></i> Dashboard, when the division is wrong</span>
+        <span><i class="swatch dot"></i> Validation windows</span>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="Simulated loss curve"></svg>
+    <div class="scrub">
+      <div class="scrub-top">
+        <label for="scrub">Tokens</label>
+        <output id="scrub-out" for="scrub">0</output>
+      </div>
+      <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" aria-describedby="status">
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Run controls">
+    <div class="transport">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <fieldset>
+      <legend>Dashboard math</legend>
+      <button type="button" id="bug-on" aria-pressed="true">Divide by steps</button>
+      <button type="button" id="bug-off" aria-pressed="false">Divide by steps × 8</button>
+    </fieldset>
+    <fieldset>
+      <legend>Resume file</legend>
+      <button type="button" id="file-best" aria-pressed="true">best.pt</button>
+      <button type="button" id="file-last" aria-pressed="false">last.pt</button>
+      <button type="button" id="resume">Resume</button>
+    </fieldset>
+    <fieldset>
+      <legend>Validation windows</legend>
+      <button type="button" id="val-fresh" aria-pressed="true">Fresh each call</button>
+      <button type="button" id="val-fixed" aria-pressed="false">Fixed seeds</button>
+    </fieldset>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+  <p id="banner" class="banner" hidden></p>
+
+  <section class="stage" id="stage" aria-live="polite"></section>
+
+  <section class="ledger-wrap" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">Failure ledger</h2>
+    <p class="ledger-note">Nine defects from <a href="https://github.com/luka0x12/Lyra/blob/main/docs/architecture.md">docs/architecture.md</a>. The README’s Luxembourg line is on the chart as a diamond. The README calls that line the expected middle of training, not one of the nine.</p>
+    <ol id="ledger" class="ledger"></ol>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/SantiTorAI">@SantiTorAI</a>’s post about the project, and from <a href="https://github.com/luka0x12/Lyra">luka0x12/Lyra</a>. The repository says a 14-year-old in Serbia trained Lyra-326M from scratch on one RTX 3060 Ti: 6.4B tokens, about 178 hours in the architecture note and about 180 in the README, about 57 kWh, about 10,000 tokens per second. Code is Apache-2.0. Weights are CC-BY-NC-4.0. The custom 1,000-example persona file, <code>lyra_sft.jsonl</code>, is CC0. The failure ledger’s nine entries, the 35.2 dashboard figure, the 20,000-step rewind, and the Luxembourg line are from that repo. This page does not run the model. The curve between the documented ends is simulated.</p>
+  </footer>
+  <noscript><p class="caution">This page needs JavaScript to scrub the run. The numbers above are the ones the ledger publishes. The curve between them is simulated.</p></noscript>
+  <script src="run.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
