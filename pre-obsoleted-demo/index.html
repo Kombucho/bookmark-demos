@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Pre-obsoleted</title>
+  <meta name="description" content="An illustration of scaffolding versus model capability. Slide capability and the gain from a six-phase game pipeline shrinks to zero, with a readout for when to stop building scaffolding.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Illustration · six months on a moving frontier</p>
+    <h1>Pre-obsoleted</h1>
+    <p class="deck">Slide model capability. A prompt-only line rises, and the gain from a six-phase game pipeline shrinks until the two lines meet. The readout says when to stop building scaffolding. The human playtest does not follow that gain down.</p>
+  </header>
+
+  <p class="caution">Illustration. The curves were drawn for this page. They are not the lab's measurements. The report argues the point in prose and does not publish this series. Release cards use the report’s calendar and this page’s thresholds.</p>
+
+  <div class="layout">
+    <section class="chart-card" aria-label="Capability chart">
+      <div class="legend-row">
+        <span><i class="swatch bare"></i> Prompt only</span>
+        <span><i class="swatch scaffold"></i> With the pipeline</span>
+        <span><i class="swatch gain"></i> Process gain</span>
+      </div>
+      <svg id="chart" viewBox="0 0 800 340" role="img" aria-label="Scaffolding gain against model capability"></svg>
+      <div class="scrub">
+        <div class="scrub-top">
+          <label for="cap">Model capability</label>
+          <output id="cap-out" for="cap">0</output>
+        </div>
+        <input id="cap" type="range" min="0" max="100" step="1" value="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="verdict-body">
+        <div class="axis-ends" aria-hidden="true"><span>Weaker</span><span>Stronger</span></div>
+      </div>
+      <div class="transport">
+        <button type="button" id="play" aria-pressed="false">Play</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="readout" aria-labelledby="readout-label">
+      <p class="kicker" id="readout-label">When to stop building scaffolding</p>
+      <p class="gain-figure" id="gain-figure">100%</p>
+      <p class="gain-sub" id="gain-sub">of the gap at the left edge</p>
+      <h2 id="verdict-title">Keep building scaffolding</h2>
+      <p id="verdict-body"></p>
+    </section>
+  </div>
+
+  <section class="phases" aria-labelledby="phase-title">
+    <h2 id="phase-title">Six phases</h2>
+    <p class="fine">Process gain is 0.48 times the average of the first five rows. The handoff row is left out of that average. It is the part the report says held.</p>
+    <ol id="phases"></ol>
+  </section>
+
+  <section class="releases" aria-labelledby="release-title">
+    <h2 id="release-title">What the report says overtook the tools</h2>
+    <ul id="release-list"></ul>
+  </section>
+
+  <p id="vignette" class="vignette"></p>
+
+  <footer>
+    <p>From <a href="https://x.com/emollick/status/2130337565706420430">@emollick’s post</a> and <a href="https://gail.wharton.upenn.edu/research-and-insights/pre-obsoleted-report-1/">Pre-Obsoleted Report 1</a> by Utkarsh Dwivedi, Lennart Meincke, Lilach Mollick, and Ethan Mollick, Wharton Generative AI Labs, 7 December 2026. The paper is on <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7797879">SSRN</a>. The pipeline they shipped is <a href="https://github.com/wharton-generative-ai-labs/gamedev-skillset">wharton-generative-ai-labs/gamedev-skillset</a>: vision, graybox feel, content and shell, visuals, juice and audio, and a human handoff. This page is an illustration of that argument, not a result from the lab, and it is not affiliated with Wharton.</p>
+  </footer>
+  <noscript><p class="caution">This page needs JavaScript to move the slider. The chart is an illustration, and the curves are not the lab's measurements.</p></noscript>
+  <script src="gain.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
