@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ghost brand</title>
+  <meta name="description" content="A simulated .ghost/ package for a fictional press. Gather lists every file, a rule-based agent ticks the ones that apply, and pull restyles the artifact. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Simulated brand package</p>
+    <h1>Ghost brand</h1>
+    <p class="deck">Marlowe, a fictional press, keeps a small <span class="path">.ghost/</span> package. <span class="cmd">ghost gather</span> lists every file and does not rank it. A keyword agent ticks the ones that apply. <span class="cmd">ghost pull</span> delivers them. The likeliest artifact stays on the left. The pulled files restyle the right.</p>
+    <blockquote>Models generate the likeliest thing. ghost helps make your brand the likeliest thing.</blockquote>
+  </header>
+
+  <p class="caution">Simulated. The agent is a keyword rule, the brand is fictional, and both artifacts are written in this page. No model is called. The CLI in the source post makes no model calls either.</p>
+
+  <section class="taskbar" aria-label="Task">
+    <div class="chips" role="group" aria-label="Example tasks">
+      <button type="button" data-task="payment failed email">Payment failed email</button>
+      <button type="button" data-task="pricing card">Pricing card</button>
+      <button type="button" data-task="empty state for inbox">Empty state for inbox</button>
+    </div>
+    <label class="task-field">Task
+      <input id="task" type="text" value="payment failed email" maxlength="120" spellcheck="false" autocomplete="off">
+    </label>
+    <div class="commands">
+      <button type="button" id="gather">ghost gather</button>
+      <button type="button" id="pull" class="primary" disabled>ghost pull</button>
+    </div>
+  </section>
+
+  <p id="status" class="status" role="status">Open a file, or run ghost gather.</p>
+
+  <div class="workspace">
+    <section class="tree-card" aria-labelledby="tree-title">
+      <h2 id="tree-title">.ghost/</h2>
+      <div id="tree" class="tree"></div>
+    </section>
+
+    <section class="menu-card" aria-labelledby="menu-title">
+      <div class="menu-head">
+        <h2 id="menu-title">Guidance menu</h2>
+        <p>Complete menu. ghost does not rank these.</p>
+      </div>
+      <div id="menu" class="menu"></div>
+      <pre id="transcript" class="transcript" aria-label="Simulated CLI">$ ghost gather</pre>
+    </section>
+
+    <section class="reader-card" aria-labelledby="reader-title">
+      <h2 id="reader-title" class="reader-path">brand.md</h2>
+      <pre id="reader" class="reader"></pre>
+    </section>
+  </div>
+
+  <p id="compare-wait" class="wait">Pull delivers the ticked files. The likeliest artifact stays on the left. The pulled files restyle the right. Untick a node and the right side changes.</p>
+
+  <section id="compare" class="compare" hidden aria-label="Simulated artifacts">
+    <article id="without" class="stage-card" aria-label="Without ghost"></article>
+    <article id="with" class="stage-card" aria-label="With ghost"></article>
+  </section>
+
+  <section class="check-card" aria-labelledby="check-title">
+    <h2 id="check-title">Review against checks</h2>
+    <p class="fine">Checks read the right-hand artifact. They are simulated rules, not a model. Ticking a check file applies that rule even when its guidance file is off.</p>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/writesdavid/status/2130673788492607988">@writesdavid’s post</a> on <a href="https://github.com/block/ghost">block/ghost</a>, “brand intelligence for your agents.” Ghost keeps a versioned package of markdown. Gather shows the menu, the agent selects every item that applies, pull delivers it, and a person reviews the checks. This page is a toy of that loop. Marlowe is not a real product. The agent and both artifacts are simulated.</p>
+  </footer>
+  <noscript><p class="caution">This page needs JavaScript to gather and pull. The package is simulated, and no model is called.</p></noscript>
+  <script src="ghost.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
