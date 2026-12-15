@@ -6,10 +6,14 @@ const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 
 function spell(count) {
   const n = count | 0;
-  if (n < 0 || n > 100 || n !== count) {
-    throw new RangeError('catalog count ' + count + ' is outside 0–100');
+  if (n < 0 || n > 199 || n !== count) {
+    throw new RangeError('catalog count ' + count + ' is outside 0–199');
   }
-  if (n === 100) return 'one hundred';
+  if (n >= 100) {
+    const rest = n - 100;
+    if (!rest) return 'one hundred';
+    return 'one hundred ' + spell(rest);
+  }
   if (n < 20) return ONES[n];
   const ten = Math.floor(n / 10);
   const one = n % 10;

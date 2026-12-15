@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Digital forest</title>
+  <meta name="description" content="A synthetic forest scanned by a toy airborne lidar. Classify points, build a canopy height model, count trees, and paint ladder-fuel risk. Not the USGS or NASA dataset.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="stage">
+      <canvas id="view" aria-label="Synthetic forest and lidar point cloud. Drag to orbit. Scroll to zoom."></canvas>
+      <div class="chrome">
+        <a class="home" href="../index.html">All demos</a>
+        <p class="pill">Synthetic data</p>
+      </div>
+      <p class="hint" id="hint">Drag to orbit. Scroll to zoom.</p>
+      <p class="fail" id="fail" hidden>WebGL or the three.js module did not start. The maps and the counts below still run on the synthetic stand.</p>
+    </div>
+    <aside class="panel" id="panel">
+      <p class="kicker">Synthetic lidar</p>
+      <h1>Digital forest</h1>
+      <p class="deck">A procedural stand, scanned by a toy plane. Pulses pile up into a cloud you can orbit. Lower pulse density misses the small trees.</p>
+      <p class="caution">Synthetic. This is not USGS 3DEP lidar and it is not NASA’s map of California. Terrain, trees, and returns are generated in the page.</p>
+
+      <label class="slider">Pulse density
+        <span><input id="density" type="range" min="1" max="8" step="1" value="4" aria-describedby="story"><output id="density-out" for="density">4</output></span>
+      </label>
+      <label class="slider">Flight lines
+        <span><input id="lines" type="range" min="2" max="12" step="1" value="8" aria-describedby="story"><output id="lines-out" for="lines">8</output></span>
+      </label>
+      <div class="row">
+        <button type="button" id="sparse">Sparse pulses</button>
+        <button type="button" id="dense">Dense pulses</button>
+        <button type="button" id="fly" aria-pressed="false">Fly the swaths</button>
+      </div>
+      <label class="seed-field">Seed
+        <input id="seed" type="text" value="ridge-stand" maxlength="40" spellcheck="false" autocomplete="off">
+      </label>
+      <button type="button" id="reroll">New stand</button>
+
+      <fieldset>
+        <legend>Steps</legend>
+        <label class="check"><input type="checkbox" id="classify" checked> Classify ground and vegetation</label>
+        <label class="check"><input type="checkbox" id="chm"> Canopy height model</label>
+        <label class="check"><input type="checkbox" id="segment" checked> Segment individual trees</label>
+        <label class="check"><input type="checkbox" id="risk"> Wildfire risk: ladder fuels in the 1–4 m band under canopy, plus gaps and slope</label>
+      </fieldset>
+
+      <dl class="readout">
+        <div><dt>Points</dt><dd id="points">0</dd></div>
+        <div><dt>Spacing</dt><dd id="spacing">—</dd></div>
+        <div><dt>Swath gap</dt><dd id="gap">—</dd></div>
+        <div><dt>Classified</dt><dd id="classes">—</dd></div>
+        <div><dt>Trees</dt><dd id="found">—</dd></div>
+        <div><dt>Small trees</dt><dd id="small">—</dd></div>
+        <div><dt>High risk</dt><dd id="risk-count">—</dd></div>
+      </dl>
+      <p id="story" class="story" role="status"></p>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch ground"></i> Ground</span>
+        <span><i class="swatch veg"></i> Vegetation</span>
+        <span><i class="swatch pin"></i> Tree found</span>
+        <span><i class="swatch miss"></i> Small tree missed</span>
+      </div>
+
+      <figure>
+        <figcaption>Canopy height</figcaption>
+        <canvas id="chm-map" width="240" height="240" aria-label="Top-down canopy height model"></canvas>
+      </figure>
+      <figure>
+        <figcaption>Wildfire risk</figcaption>
+        <canvas id="risk-map" width="240" height="240" aria-label="Top-down wildfire risk from ladder fuels, gaps, and slope"></canvas>
+      </figure>
+
+      <p class="colophon">From <a href="https://x.com/matthewwmullin/status/2127969225881042979">@matthewwmullin’s post</a> quoting <a href="https://x.com/NASAEarth/status/2127818925807145387">NASA Earth</a>: scientists mapped California, down to a single tree, with airborne lidar from the USGS. The maps could help assess wildfire risk, protect wildlife and ecosystems, and manage natural resources. This page flies a fake plane over a fake stand. three.js 0.170 is loaded from jsDelivr.</p>
+    </aside>
+  </div>
+  <noscript><p class="deck">This page needs JavaScript to grow the stand. The data is synthetic, not the USGS or NASA dataset.</p></noscript>
+  <script src="forest.js"></script>
+  <script>
+    setTimeout(function () {
+      if (!window.__forestReady) {
+        var fail = document.getElementById("fail");
+        if (fail) fail.hidden = false;
+      }
+    }, 12000);
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
