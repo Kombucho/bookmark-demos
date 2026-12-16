@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Error analysis</title>
+  <meta name="description" content="Mark twenty-four synthetic leasing traces, group the notes into failure modes, and correct a scripted judge’s pass rate with TPR and TNR. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Open coding · axial coding · a checked judge</p>
+    <h1>Error analysis</h1>
+    <p class="deck">Linden leases apartments at The Marlowe, a fictional walk-up. Twenty-four traces. You mark pass or fail, write what went wrong, and group the notes until one failure mode is obviously first. Only then does a scripted rule get to publish a pass rate.</p>
+  </header>
+
+  <p class="fiction">The facts in each trace are the whole file. The judge is a scripted rule: a seed, a criterion you can edit, and a threshold. It does not read the prose, and it is not a model. This page illustrates ideas around the book <em>Evals for AI Engineers</em>. It is not content from it. Every trace is synthetic.</p>
+
+  <nav class="steps" aria-label="Steps">
+    <a href="#read">1 Read</a>
+    <a href="#group">2 Group</a>
+    <a href="#judge">3 Judge</a>
+    <a href="#rate">4 Correct</a>
+  </nav>
+
+  <p id="status" class="sr" role="status"></p>
+
+  <section id="read" class="block" aria-labelledby="read-heading">
+    <div class="section-head">
+      <p class="num">1</p>
+      <div>
+        <h2 id="read-heading">Read a trace</h2>
+        <p>A binary mark, then a note in your own words. Arrow keys move. P marks pass, F marks fail, and N focuses the note. The shortcuts wait while you type.</p>
+      </div>
+    </div>
+    <div class="reader-tools">
+      <p id="progress">0 of 24 marked</p>
+      <button type="button" id="fill">Fill with example notes</button>
+      <button type="button" id="clear">Clear labels</button>
+    </div>
+    <div class="reader">
+      <div id="rail" class="rail" role="list" aria-label="Traces"></div>
+      <div class="sheet">
+        <article id="trace" aria-live="polite"></article>
+        <div class="mark-row">
+          <div class="marks" role="group" aria-label="Your judgment">
+            <button type="button" id="mark-pass" aria-pressed="false">Pass</button>
+            <button type="button" id="mark-fail" aria-pressed="false">Fail</button>
+          </div>
+          <label class="note-label" for="note">Open note</label>
+          <textarea id="note" rows="3" placeholder="What failed, in your own words."></textarea>
+        </div>
+        <div class="pager">
+          <button type="button" id="prev">Previous</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="group" class="block" aria-labelledby="group-heading">
+    <div class="section-head">
+      <p class="num">2</p>
+      <div>
+        <h2 id="group-heading">Group the notes</h2>
+        <p>Axial coding is the grouping. Drag a note by its label, or choose a bucket in its menu. Rename a mode, or add one. The tallest bar is the failure you would write a judge for.</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <h3 id="chart-heading">Counts</h3>
+      <ol id="chart" class="bars" aria-labelledby="chart-heading"></ol>
+      <p id="chart-lead" role="status"></p>
+    </div>
+    <div id="board" class="board">
+      <section class="open" data-drop="" aria-labelledby="open-heading">
+        <h3 id="open-heading">Open notes <span id="open-count"></span></h3>
+        <div id="open-notes" class="slips"></div>
+      </section>
+      <div>
+        <div id="buckets" class="buckets"></div>
+        <form id="add-bucket" class="add-bucket">
+          <label>New failure mode
+            <input id="bucket-name" maxlength="48" autocomplete="off" placeholder="Name it from the notes">
+          </label>
+          <button type="submit">Add bucket</button>
+        </form>
+        <p id="add-error" class="error" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="judge" class="block" aria-labelledby="judge-heading">
+    <div class="section-head">
+      <p class="num">3</p>
+      <div>
+        <h2 id="judge-heading">Check a judge</h2>
+        <p>Pick one failure mode. The rule adds a seeded jitter to a planted strength, from 0 to 3, and fails the trace when the score meets your threshold. Your label is fail only when the note sits in that bucket. A marked pass, or a note in another bucket, counts as pass. A fail you have not grouped yet stays out of the matrix. Even traces are dev. Odd traces are the held-out test.</p>
+      </div>
+    </div>
+    <div class="judge-controls">
+      <label>Failure mode
+        <select id="mode"></select>
+      </label>
+      <label class="grow" for="criterion">Criterion</label>
+      <textarea id="criterion" rows="3" spellcheck="true"></textarea>
+      <div class="judge-row">
+        <label>Seed
+          <input id="seed" type="number" min="0" max="9999" step="1" inputmode="numeric" value="19">
+        </label>
+        <label class="grow-range">Threshold
+          <input id="threshold" type="range" min="0" max="4" step="0.05" value="1.9">
+          <output id="threshold-val" for="threshold">1.90</output>
+        </label>
+        <button type="button" id="wrong">Point the rule at the wrong mode</button>
+      </div>
+    </div>
+    <p id="judge-flag" class="flag" role="status"></p>
+    <div id="matrices" class="matrices"></div>
+  </section>
+
+  <section id="rate" class="block" aria-labelledby="rate-heading">
+    <div class="section-head">
+      <p class="num">4</p>
+      <div>
+        <h2 id="rate-heading">Correct the rate</h2>
+        <p>The same rule labels 500 unlabeled traces, resampled from the twenty-four. The raw pass rate is what the script counted. The estimate puts back the errors you measured on the test split: (observed + TNR − 1) / (TPR + TNR − 1). Move TPR and TNR and the batch stays put.</p>
+      </div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div class="track-wrap">
+      <div id="track" class="track" role="img" aria-label="Pass rates"></div>
+      <div class="track-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <p id="formula" class="formula"></p>
+    <p id="bias"></p>
+    <div class="sliders">
+      <label>Assume TPR
+        <input id="tpr" type="range" min="0" max="1" step="0.01" value="0.9">
+        <output id="tpr-val" for="tpr">90%</output>
+      </label>
+      <label>Assume TNR
+        <input id="tnr" type="range" min="0" max="1" step="0.01" value="0.8">
+        <output id="tnr-val" for="tnr">80%</output>
+      </label>
+      <button type="button" id="use-measured">Use the test-split rates</button>
+    </div>
+    <p id="rate-note" class="note"></p>
+  </section>
+
+  <footer>
+    <p>Hamel Husain’s <a href="https://x.com/HamelHusain/status/2132146544363126856">post</a> announces the book <em>Evals for AI Engineers</em>: fundamentals of evals that stay put as models change, drawn from more than 200 hours of teaching and 6,000 students. This page illustrates ideas around that book — look at the traces first, take free-form notes, group them, prefer a binary judgment, and check a judge before you trust its rate. It is not content from it.</p>
+    <p>Linden, The Marlowe, and all 524 traces are synthetic. The judge is a scripted rule with a seed. No model is called. Nothing leaves the tab.</p>
+  </footer>
+  <noscript><p class="fiction">This page needs JavaScript. It still would not call a model.</p></noscript>
+  <script src="analysis.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

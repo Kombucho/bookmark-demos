@@ -16,6 +16,8 @@ test('the spelled count follows the number of demo cards', function () {
   assert.equal(catalog.spell(101), 'one hundred one');
   assert.equal(catalog.spell(102), 'one hundred two');
   assert.equal(catalog.catalogLabel(102), 'One hundred two');
+  assert.equal(catalog.spell(103), 'one hundred three');
+  assert.equal(catalog.catalogLabel(103), 'One hundred three');
   assert.throws(function () { catalog.spell(200); }, RangeError);
 
   const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
