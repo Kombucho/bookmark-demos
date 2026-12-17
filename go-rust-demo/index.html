@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Go vs Rust</title>
+  <meta name="description" content="A load slider runs a simulated Go service beside a simulated Rust service. Memory, p99, and a collection pause. Laravel rates and cold-build times are from the article. The curves are simulated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Compiled, then the runtime</p>
+      <h1>Go vs Rust</h1>
+      <p class="deck">Drag the load. Go’s heap climbs toward twice the live set and a collection draws a line through the latency tail. Rust stays near the live set. The ceilings on the slider are one benchmark, not a law.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Laravel Cloud.</strong> PHP 97, Go 1,294, Rust 1,774 requests per second. This toy uses the Go and Rust rates as how many requests each lane accepts.</li>
+    <li><strong>Cold build.</strong> Go 1m 04s, Rust 3m 01s. The article calls that 3×. cargo check skips LLVM and finishes way faster. It gives no time.</li>
+    <li><strong>Anthropic.</strong> The Messages API, Python to Rust, dropped CPU per request by ~70% and memory per request by over 80%. That pair is not Go.</li>
+    <li><strong>Collector.</strong> GOGC lets the heap grow to about 2× live memory. The freeze is usually under a millisecond, and a safety collection still runs every two minutes. A large cache makes that scan hurt. The spike height here is simulated.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="bench-heading">
+    <div class="bench-head">
+      <h2 id="bench-heading">Two services, one load</h2>
+      <p id="sat" role="status"></p>
+    </div>
+    <div class="controls">
+      <label><span>Load <output id="load-out">600</output> rps</span>
+        <input id="load" type="range" min="0" max="2200" value="600" step="10">
+      </label>
+      <div class="scale" aria-hidden="true">
+        <span style="left:4.4%">PHP 97</span>
+        <span style="left:58.8%">Go 1,294</span>
+        <span style="left:80.6%">Rust 1,774</span>
+      </div>
+      <label><span>Allocated per request <output id="alloc-out">40 KB</output></span>
+        <input id="alloc" type="range" min="1" max="400" value="40" step="1">
+      </label>
+      <p id="alloc-note" class="note"></p>
+      <label><span>GOGC <output id="gogc-out">100</output></span>
+        <input id="gogc" type="range" min="50" max="400" value="100" step="10">
+      </label>
+      <label class="check"><input id="cache" type="checkbox"> Large live cache, as in Discord’s Read States</label>
+      <div class="actions">
+        <button type="button" id="play">Play</button>
+        <button type="button" id="step">Step 1s</button>
+        <button type="button" id="arm">Run the two-minute collection</button>
+        <button type="button" id="reset">Reset</button>
+        <label class="speed">Speed
+          <select id="speed">
+            <option value="1" selected>1×</option>
+            <option value="8">8×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="scope">
+      <div class="scope-top">
+        <h3>Heap</h3>
+        <p class="legend"><i class="swatch go"></i> Go <i class="swatch rust"></i> Rust <i class="swatch limit"></i> GOGC limit <i class="swatch mark"></i> collection</p>
+      </div>
+      <canvas id="mem" width="900" height="220" aria-label="Heap over service time. Go saws. Rust stays flat."></canvas>
+      <p id="clock" class="clock"></p>
+    </div>
+    <div class="lanes">
+      <article class="lane go" aria-labelledby="go-heading">
+        <h3 id="go-heading">Go</h3>
+        <p class="pause" id="go-pause"></p>
+        <dl>
+          <div><dt>p50</dt><dd id="go-p50">—</dd></div>
+          <div><dt>p99</dt><dd id="go-p99">—</dd></div>
+          <div><dt>accepted</dt><dd id="go-rps">—</dd></div>
+          <div><dt>heap</dt><dd id="go-heap">—</dd></div>
+          <div><dt>collections</dt><dd id="go-gc">0</dd></div>
+        </dl>
+        <div class="hist" id="hist-go" role="img" aria-label="Go latency histogram"></div>
+      </article>
+      <article class="lane rust" aria-labelledby="rust-heading">
+        <h3 id="rust-heading">Rust</h3>
+        <p class="pause" id="rust-pause">No garbage collector. Heap is the live set plus 2% simulated fragmentation.</p>
+        <dl>
+          <div><dt>p50</dt><dd id="rust-p50">—</dd></div>
+          <div><dt>p99</dt><dd id="rust-p99">—</dd></div>
+          <div><dt>accepted</dt><dd id="rust-rps">—</dd></div>
+          <div><dt>heap</dt><dd id="rust-heap">—</dd></div>
+          <div><dt>collections</dt><dd>0</dd></div>
+        </dl>
+        <div class="hist" id="hist-rust" role="img" aria-label="Rust latency histogram"></div>
+      </article>
+    </div>
+    <p class="fine">Service time is 1.2–2.4 ms, simulated, and the same shape on both lanes. A Go pause is added only when a collection runs. The usual freeze is drawn at 0.6 ms, a stand-in inside the article’s “under a millisecond.” Assist stalls, the cache spike, and a one-second queue are simulated. PHP is a mark on the slider, not a third service.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="stack-heading">
+    <div>
+      <h2 id="stack-heading">Ten thousand tasks</h2>
+      <p>A goroutine starts at 2 KB. Rust’s <code>std::thread</code> defaults to a 2 MB stack, so 10,000 threads ask for 20 GB and will hit the OS limit, usually a few thousand to a few tens of thousands of threads. Tokio tasks are a few hundred bytes each. The 200–500 byte band is a reading of that phrase, not a measurement.</p>
+    </div>
+    <label><span>Tasks <output id="tasks-out">10000</output></span>
+      <input id="tasks" type="range" min="100" max="10000" value="10000" step="100">
+    </label>
+    <div class="stack-grid" id="stacks"></div>
+    <p id="stack-warn" class="warn" hidden></p>
+  </section>
+
+  <section class="panel" aria-labelledby="compile-heading">
+    <div>
+      <h2 id="compile-heading">What the compiler refuses</h2>
+      <p>Rust rejects <code>leaves</code> with E0515, because the local would be a dangling pointer, and rejects two writers with E0499. Go prints <code>moved to heap: s</code> and compiles the race. The race detector is <code>go test -race</code>.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="try-leaves">Return a local</button>
+      <button type="button" id="try-race">Two writers</button>
+    </div>
+    <div id="compile-out" class="split-out" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="build-heading">
+    <div>
+      <h2 id="build-heading">Cold build</h2>
+      <p>Laravel Cloud, from the article: Go 1m 04s, Rust 3m 01s. The Rust bar is the LLVM build. cargo check does the type and borrow checks and skips LLVM.</p>
+    </div>
+    <label class="check"><input id="check" type="checkbox"> cargo check, skip LLVM</label>
+    <div class="builds" id="builds"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="pick-heading">
+    <div>
+      <h2 id="pick-heading">When to pick which</h2>
+      <p>Neither language wins the article. Tick the constraints it names.</p>
+    </div>
+    <div class="picks">
+      <label><input type="checkbox" data-pref="strictP99"> Strict p99</label>
+      <label><input type="checkbox" data-pref="tightRam"> Tight RAM</label>
+      <label><input type="checkbox" data-pref="heavyCpu"> Heavy CPU</label>
+      <label><input type="checkbox" data-pref="embedC"> Embed in C, such as Postgres</label>
+      <label><input type="checkbox" data-pref="network"> Network service, API, CLI, proxy</label>
+      <label><input type="checkbox" data-pref="fastBuilds"> Fast builds</label>
+    </div>
+    <p id="pick-out" class="pick-out" role="status"></p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/PlanetScale/status/2133264227485823314">@PlanetScale’s post</a>, “Go vs Rust. Fight.”, and <a href="https://planetscale.com/blog/go-vs-rust">Go vs Rust: What happens under the hood</a> by Ahmed Darwich. PlanetScale names Neki and Vitess in Go, and TIN and Lead in Rust. The service curve, the 0.6 ms stand-in, the assist stall, the spike height, the one-second queue, and the 2% Rust fragmentation are simulated.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The figures above are still the article’s.</p></noscript>
+  <script src="fight.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
