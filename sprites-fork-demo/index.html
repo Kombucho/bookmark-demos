@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Sprites fork</title>
+  <meta name="description" content="Checkpoint a ready Hermes sprite and fork customers from it. Copy-on-write pages, an isolated SQLite, cold boot beside an instant fork, and a fleet that sleeps and wakes. Timings that the article does not publish are simulated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Computer mitosis</p>
+      <h1>Sprites fork</h1>
+      <p class="deck">Set Hermes up once, checkpoint it, and hand each customer a fork. Pages stay shared until a write copies one. That copy-on-write drawing is this toy’s picture of a fork. The article describes the checkpoint, not the page size.</p>
+    </div>
+  </header>
+
+  <section class="clocks" aria-label="Cold boot and fork">
+    <article>
+      <p class="kicker">Fly Machine, today</p>
+      <h2>Cold boot</h2>
+      <ol class="parts" id="parts">
+        <li data-part="sanity">Sanity checks <b>1 s</b></li>
+        <li data-part="records">Database records <b>0.5 s</b></li>
+        <li data-part="machine">Creating the Machine <b>5 s</b></li>
+        <li data-part="ready">Ready inside the Machine <b id="ready-sec">90 s</b></li>
+      </ol>
+      <label>Ready inside the Machine, one to two minutes
+        <input id="ready" type="range" min="60" max="120" value="90" step="1">
+      </label>
+      <p class="total" id="cold-total">96.5 s</p>
+      <button type="button" id="provision">Provision a Machine</button>
+      <p class="note">The four parts are the article’s. The bar is drawn faster than that clock. Simulated compression, real seconds.</p>
+    </article>
+    <article>
+      <p class="kicker">Sprite 2.0</p>
+      <h2>Fork the checkpoint</h2>
+      <p>Ben’s aspiration is instant-on. Forking is the article’s simpler fix: Hermes is installed on your time, and the customer does not wait out the minute. The article does not publish a fork latency. This toy uses none.</p>
+      <p class="total instant">instant</p>
+      <div class="actions">
+        <button type="button" id="checkpoint">Checkpoint</button>
+        <button type="button" id="fork" disabled>Fork a customer</button>
+      </div>
+      <p class="note" id="check-note">No checkpoint yet. The ready Sprite is the template on the left of the yard.</p>
+    </article>
+  </section>
+
+  <section class="yard" aria-labelledby="yard-heading">
+    <div class="yard-head">
+      <h2 id="yard-heading">Yard</h2>
+      <p>Shared pages are hollow. A write fills the copy. SQLite starts as one empty file and splits on the first note.</p>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="wake-heading">
+    <div>
+      <h2 id="wake-heading">Doorbell</h2>
+      <p>An awake agent holds a websocket. Asleep, the night porter — the article names it gateway-gateway, and says its author was not supposed to — handshakes the network interface and wakes the machine. A Sprite that has been gone for months starts where there is capacity, and its disk comes to it. A Machine still lives on one server, so the whole disk has to move. Those waits are simulated. Sprites now have cron, so a schedule wakes a sleeper too.</p>
+    </div>
+    <div class="toggles">
+      <label class="check"><input id="months" type="checkbox"> Gone for months</label>
+      <label>Platform
+        <select id="generation">
+          <option value="sprite2" selected>Sprite 2.0</option>
+          <option value="machine">Machine 1.0</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button type="button" id="idle">Leave idle</button>
+      <button type="button" id="message">Send a Telegram</button>
+      <button type="button" id="cron">Cron</button>
+    </div>
+    <ol id="log" class="log" aria-live="polite"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="db-heading">
+    <div>
+      <h2 id="db-heading">Isolated SQLite</h2>
+      <p>Hermes keeps user data in SQLite on the agent’s own disk. A connector can reach one database, and the keys that make the connection live outside the VM. The agent cannot widen that.</p>
+    </div>
+    <label>Note for the selected sprite
+      <input id="note" type="text" maxlength="80" placeholder="A memory that should not leak">
+    </label>
+    <div class="actions">
+      <button type="button" id="write-note">Write the note</button>
+      <button type="button" id="read-own">Read own database</button>
+      <button type="button" id="read-other">Read the other database</button>
+      <button type="button" id="widen">Ask the agent to widen scope</button>
+      <button type="button" id="retarget">Operator points at the other database</button>
+      <button type="button" id="restore">Operator points it home</button>
+    </div>
+    <p id="db-out" class="result" role="status"></p>
+  </section>
+
+  <section class="fleet" aria-labelledby="fleet-heading">
+    <div>
+      <h2 id="fleet-heading">Fleet</h2>
+      <p>The article says Hermes has well over 260,000 GitHub stars. The post says 260k+ Hermes agent instances. Same magnitude, different claims. The counter can jump to the post’s figure. It does not measure Nous’s fleet, and the cards above stay a handful.</p>
+    </div>
+    <p class="count"><strong id="fleet-total">0</strong> <span>sprites</span></p>
+    <p class="split" id="fleet-split">0 awake · 0 sleeping</p>
+    <div class="actions">
+      <button type="button" id="grow">Add 1,000 sleeping</button>
+      <button type="button" id="claim">Scale to the post’s 260k+</button>
+    </div>
+    <p class="note">Extras are asleep. The article’s machines sleep when they have nothing to do. That idle policy, applied to a counter, is simulated.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="bill-heading">
+    <div>
+      <h2 id="bill-heading">Memory bill</h2>
+      <p>A Sprite in 2.0 goes up to 32 GB. Up to 16 GB, a running Sprite is billed for the memory it actually uses, not the memory it reserved. The article does not price the band between 16 GB and 32 GB.</p>
+    </div>
+    <label><span>Reserved <output id="reserved-out">8 GB</output></span>
+      <input id="reserved" type="range" min="1" max="32" value="8" step="0.5">
+    </label>
+    <label><span>Actually in use <output id="actual-out">1.5 GB</output></span>
+      <input id="actual" type="range" min="0" max="32" value="1.5" step="0.5">
+    </label>
+    <p id="bill-out" class="result" role="status"></p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/flydotio/status/2133234590383055080">@flydotio’s post</a> and <a href="https://fly.io/blog/raising-agents-with-nous-research/">Raising Agents With Nous Research</a>. Ben Barclay leads engineering at Nous. The illustration on that post is by Annie Ruygt. Wake times, the zero fork latency, the fleet past the cards, and this copy-on-write drawing are simulated.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The cold-boot parts above are still the article’s.</p></noscript>
+  <script src="fork.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
