@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Style constraint</title>
+  <meta name="description" content="A manifesto of opinionated rules collapses a year of filenames, dates, tags, and drafts. Bland truisms collapse none. A break can be enforced or kept as an exception.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Consistent constraint</p>
+      <h1>Style constraint</h1>
+      <p class="deck">A style is a set of constraints you stick to. An opinionated one collapses the next decision, because someone could legitimately want the opposite. “Make it great” collapses nothing. Turn a rule and watch the year shrink.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="rules-heading">
+    <div class="bench-head">
+      <h2 id="rules-heading">Manifesto</h2>
+      <p class="note">Six rules with an opposite. Three lines anyone could sign.</p>
+    </div>
+    <div id="rules" class="rules"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="meter-heading">
+    <h2 id="meter-heading">The year under these rules</h2>
+    <dl class="meters">
+      <div>
+        <dt>Decisions collapsed</dt>
+        <dd id="m-collapsed">—</dd>
+      </div>
+      <div>
+        <dt>Manual forks left</dt>
+        <dd id="m-forks">—</dd>
+      </div>
+      <div>
+        <dt>Consistency</dt>
+        <dd id="m-consist">—</dd>
+        <p id="m-drift" class="note"></p>
+      </div>
+      <div>
+        <dt>Disagreeability</dt>
+        <dd id="m-disagree">—</dd>
+      </div>
+    </dl>
+    <div class="bar" id="bar" role="img" aria-label="Share of the manifesto that someone could disagree with">
+      <span id="bar-sharp"></span>
+      <span id="bar-bland"></span>
+    </div>
+    <p id="meter-note" class="note"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="stream-heading">
+    <div class="bench-head">
+      <h2 id="stream-heading">Decision stream</h2>
+      <p id="progress" class="note"></p>
+    </div>
+    <div class="actions">
+      <button type="button" id="step">Step</button>
+      <button type="button" id="run" aria-pressed="false">Run year</button>
+      <button type="button" id="rest">Enforce the rest</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <ol id="pips" class="pips" aria-hidden="true"></ol>
+    <article id="card" class="card" aria-live="polite"></article>
+    <div id="detector" class="detector" hidden>
+      <h3 id="break-heading">Constraint break</h3>
+      <ul id="breaks"></ul>
+      <div class="actions">
+        <button type="button" id="enforce">Enforce rule</button>
+        <button type="button" id="except">Deliberate exception</button>
+      </div>
+      <p class="hint">Step leaves the draft as drift. An exception keeps it, and is counted on its own.</p>
+    </div>
+    <form id="inject" class="inject">
+      <label>Kind
+        <select id="kind">
+          <option value="filename">File name</option>
+          <option value="date">Date</option>
+          <option value="tag">Tag</option>
+          <option value="folder">Folder</option>
+          <option value="essay">Essay</option>
+          <option value="card">Card</option>
+          <option value="storage">Storage</option>
+          <option value="tool">Tool</option>
+        </select>
+      </label>
+      <label>Draft
+        <textarea id="custom-text" rows="3" maxlength="8000" placeholder="A file name, a date, a tag, a card…"></textarea>
+      </label>
+      <p id="custom-count" class="note"></p>
+      <div class="actions">
+        <button type="submit">Inject</button>
+        <button type="button" id="long">Load a 520-word draft</button>
+      </div>
+    </form>
+    <h3 class="log-heading">This pass</h3>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/kepano">@kepano</a> on 16 December 2026: writing the Obsidian manifesto “collapsed (conservatively) tens of thousands of decisions,” and it has to be written so someone could legitimately disagree. The essay is <a href="https://stephango.com/style">Style is consistent constraint</a>. The <a href="https://obsidian.md/about">Obsidian manifesto</a> is not copied here. This deck is a toy.</p>
+  </footer>
+  <noscript>
+    <div class="banner">
+      <p>This page needs JavaScript.</p>
+      <ul>
+        <li>YYYY-MM-DD everywhere. Opposite: 5 March 2026.</li>
+        <li>Plural tags, #people. Opposite: #person.</li>
+        <li>Plain-text local files. Opposite: a cloud document.</li>
+        <li>Essays under 500 words. Opposite: let it run.</li>
+        <li>Monochrome, no logo. Opposite: a palette and a logomark.</li>
+        <li>A tool does one job. Opposite: notes, tasks, and chat.</li>
+        <li>Make it great. Be user-friendly. Focus on quality. These collapse nothing.</li>
+      </ul>
+    </div>
+  </noscript>
+  <script src="style.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
