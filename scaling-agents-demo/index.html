@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Scaling agents</title>
+  <meta name="description" content="A toy research map. Agent teams fan out, mark dead ends, and share a find. Wall-clock time against compute for a team scaling factor. The counts in the strip are the report’s. The curves are simulated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Team scaling factor</p>
+      <h1>Scaling agents</h1>
+      <p class="deck">A larger team walks more paths in the same hour. Dead ends and finds are shared, so the target score arrives sooner, for only a little more compute. One agent gets there too, if the clock is allowed to run. The map is a toy.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>500×</strong> agent hours since late 2025</li>
+    <li><strong>~43,000</strong> agents running, <strong>~5,300</strong> employees</li>
+    <li><strong>Up to 10</strong> agents for the median researcher</li>
+    <li><strong>38%</strong> of agents in teams of 100+</li>
+    <li><strong>99%</strong> of public internal messages to or by an agent</li>
+    <li><strong>4% → 70%</strong> of output on week-long tasks</li>
+    <li><strong>5% → 41%</strong> open-ended successful sessions</li>
+    <li><strong>~2×</strong> antibody design, 100 agents vs 10</li>
+  </ul>
+  <p class="strip-note">The post says 99% and “up to 10.” The report’s October count is 99.3% of public messages, and a daily peak of about 10 for the median researcher, up from about three in March. 72% of agents were in teams of 10 or more, up from 1%. The antibody score is predicted binding: a team of 100 matched a team of 10 in about half the time, a team scaling factor of about 0.3. Not a lab result.</p>
+
+  <section class="bench" aria-labelledby="map-heading">
+    <div class="bench-head">
+      <h2 id="map-heading">Research map</h2>
+      <p id="drawn" class="note"></p>
+    </div>
+    <div class="controls">
+      <div class="sizes" role="radiogroup" aria-label="Team size">
+        <span>Team size</span>
+        <button type="button" data-team="1">1</button>
+        <button type="button" data-team="10">10</button>
+        <button type="button" data-team="50">50</button>
+        <button type="button" data-team="100" aria-pressed="true">100</button>
+        <button type="button" data-team="1000">1,000</button>
+      </div>
+      <label><span>Coordination <output id="coord-out">85</output></span>
+        <input id="coord" type="range" min="0" max="100" value="85" step="1">
+      </label>
+      <label><span>Open-endedness <output id="open-out">75</output></span>
+        <input id="open" type="range" min="0" max="100" value="75" step="1">
+      </label>
+      <div class="actions">
+        <button type="button" id="play" aria-pressed="false">Run</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="reset">Reset</button>
+        <label class="seed">Seed
+          <input id="seed" type="number" min="1" max="999999" value="7" inputmode="numeric">
+        </label>
+        <button type="button" id="reseed">New seed</button>
+        <label class="speed">Speed
+          <select id="speed">
+            <option value="1" selected>1×</option>
+            <option value="6">6×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="map" width="960" height="440" aria-label="Toy map. A researcher, agents, worked paths, dead ends, and the scope still ahead."></canvas>
+      <ul class="legend">
+        <li><i class="swatch researcher"></i> Researcher</li>
+        <li><i class="swatch agent"></i> Agent</li>
+        <li><i class="swatch worked"></i> Worked</li>
+        <li><i class="swatch dead"></i> Dead end</li>
+        <li><i class="swatch scope"></i> Scope</li>
+      </ul>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <p class="fine">Toy simulation. Paths, dead ends, and the score are generated in the page. They are not a trace from Anthropic.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="chart-heading">
+    <div class="bench-head">
+      <h2 id="chart-heading">Time against compute</h2>
+      <p class="note">1, 10, and 100 agents, to the same target score.</p>
+    </div>
+    <canvas id="chart" width="960" height="280" aria-hidden="true"></canvas>
+    <div class="table-wrap">
+      <table>
+        <caption>Wall-clock ticks and total compute to the target. Toy numbers.</caption>
+        <thead>
+          <tr>
+            <th>Team</th>
+            <th>Wall-clock</th>
+            <th>Compute</th>
+            <th>Faster than 1</th>
+            <th>Compute vs 1</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="fit" class="fit" role="status"></p>
+    <p class="fine">The report fits T(N) = W / N<sup>λ</sup>. At λ = 1, twice the agents finish twice as fast. At 0, a larger team does not help. Across 14 internal tests λ ran from 0.38 to 0.91. To reach 95% of a 100-agent score, that team was about 10× faster than 10 agents and used about 1.14× the output tokens. This chart fits the same formula to the toy.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/AnthropicAI/status/2132907661876142081">@AnthropicAI’s post</a> on 15 December 2026 and <a href="https://www.anthropic.com/institute/scaling-agents">Evidence from scaling agents at Anthropic</a>, the Anthropic Institute report by Zhengdong Wang, with research direction from Marina Favaro and Jack Clark. The map and the curves are a toy.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The figures in the strip are still the report’s.</p></noscript>
+  <script src="bench.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
