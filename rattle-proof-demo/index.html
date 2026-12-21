@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Rattle proof</title>
+  <meta name="description" content="A toy verification workbench. Vec::at drops its bounds check when the caller proves the index. RingBuf::push keeps a wrap-around invariant. exprc prints what the interpreter returns. A browser model of anthropics/rattle. No compiler runs on a server.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Contracts, then bytes</p>
+      <h1>Rattle proof</h1>
+      <p class="deck">A function carries a <code>requires</code> clause. The caller proves it. The body can then skip the runtime check. Weaken the clause, drop the guard, or pick a bad index, and the obligation fails with a counterexample. This page is a toy of that pipeline.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Vec::at.</strong> The repository’s accessor has <code>requires { index &lt; length self.now }</code> and an unsafe pointer add. Callers prove the index, so the body emits no bounds check.</li>
+    <li><strong>exprc.</strong> A verified compiler from a small expression language to x86 bytes. The theorem is one line: running the bytes prints what the interpreter returns.</li>
+    <li><strong>Trusted frontend.</strong> Source has no defined semantics yet. Source-to-MIR is trusted. MIR, AnTT, and the O3 backends are the verified stages.</li>
+    <li><strong>Research preview.</strong> Rattle is not maintained, not audited, and only for x86-64 Linux. This page does not run it.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="prog-heading">
+    <div class="bench-head">
+      <h2 id="prog-heading">Program</h2>
+      <p class="note" id="prog-note"></p>
+    </div>
+    <div class="programs" role="radiogroup" aria-label="Toy Rattle program">
+      <button type="button" data-program="vec" aria-pressed="true">Vec::at</button>
+      <button type="button" data-program="ring" aria-pressed="false">RingBuf::push</button>
+      <button type="button" data-program="exprc" aria-pressed="false">exprc</button>
+    </div>
+    <div class="controls" id="controls"></div>
+    <pre class="source" id="source" tabindex="0"></pre>
+  </section>
+
+  <section class="pipeline" aria-labelledby="pipe-heading">
+    <div class="bench-head">
+      <h2 id="pipe-heading">Four stages</h2>
+      <label class="tcb"><input id="tcb" type="checkbox"> Highlight the trusted computing base</label>
+    </div>
+    <ol class="stages" id="stages">
+      <li class="stage" data-tcb="trusted" data-stage="source">
+        <p class="tag">Trusted frontend</p>
+        <h3>Rattle source</h3>
+        <p class="note">Lowered to MIR. The surface language is assumed, not proved.</p>
+      </li>
+      <li class="stage" data-tcb="verified" data-stage="mir">
+        <p class="tag">Verified</p>
+        <h3>MIR + AnTT obligations</h3>
+        <ul class="pills" id="pills"></ul>
+        <pre class="mir" id="mir"></pre>
+        <p class="counter" id="counter" hidden></p>
+      </li>
+      <li class="stage" data-tcb="verified" data-stage="o3">
+        <p class="tag">Verified</p>
+        <h3>O3 lowering</h3>
+        <p id="lower-title" class="lower-title"></p>
+        <p id="lower-detail" class="note"></p>
+        <p id="delta" class="delta"></p>
+      </li>
+      <li class="stage" data-tcb="trusted" data-stage="x86">
+        <p class="tag">Model of x86-64</p>
+        <h3>Toy machine</h3>
+        <p class="note">Steppable registers, stack, memory, and this page’s hex. Not a dump from the real backend.</p>
+      </li>
+    </ol>
+    <p class="tcb-legend" id="tcb-legend" hidden>Teal is a verified stage: AnTT checker, MIR semantics, O3 lowering. Amber is a trusted assumption: the surface frontend, and the Linux and hardware model.</p>
+  </section>
+
+  <section class="machine" aria-labelledby="mach-heading">
+    <div class="bench-head">
+      <h2 id="mach-heading">Toy x86-64</h2>
+      <p id="mach-status" class="note" role="status"></p>
+    </div>
+    <div class="actions">
+      <button type="button" id="step">Step</button>
+      <button type="button" id="run">Run</button>
+      <button type="button" id="reset-mach">Reset machine</button>
+    </div>
+    <div class="mach-grid">
+      <div>
+        <h3>Emitted bytes</h3>
+        <ol class="bytes" id="bytes"></ol>
+      </div>
+      <div>
+        <h3>Registers</h3>
+        <dl class="regs" id="regs"></dl>
+        <h3>Stack</h3>
+        <ol class="stack" id="stack"></ol>
+        <h3>Memory</h3>
+        <div class="cells" id="cells"></div>
+        <p id="printed" class="printed"></p>
+      </div>
+    </div>
+    <div class="ring-wrap" id="ring-wrap" hidden>
+      <h3>Ring</h3>
+      <div class="ring" id="ring" role="img" aria-label="Circular buffer slots"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/real_philogy">@real_philogy</a> on 18 December 2026, linking <a href="https://github.com/anthropics/rattle">anthropics/rattle</a>. <code>Vec::at</code> and <code>exprc</code> follow that repository. <code>RingBuf::push</code> is this page’s toy of a circular write with <code>len &lt; cap</code>. The proof checker and the x86 execution are a browser toy model of Rattle’s architecture. No compiler or theorem prover runs on a server.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The Vec::at contract above is still the repository’s.</p></noscript>
+  <script src="proof.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
