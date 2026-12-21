@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Docker sandbox</title>
+  <meta name="description" content="A three-zone sandbox. Host secrets sit behind a microVM wall. An agent runs locally or in a 24/7 cloud sandbox, and model calls go through Docker. Close the lid and local work pauses. Plan prices are Docker's 17 December 2026 post. Traces are simulated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Actors, not workloads</p>
+      <h1>Docker sandbox</h1>
+      <p class="deck">An agent decides what to run, what to touch, and what to change. Give it a wall, a place to keep working, and a model, without handing it the host. Three pillars, running as a toy.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>microVM wall.</strong> Host files, <code>~/.ssh</code>, and secrets stay unreachable from the sandbox.</li>
+    <li><strong>Remocal compute.</strong> Local microVMs are free. Cloud sandboxes keep running when the laptop lid closes.</li>
+    <li><strong>Built-in inference.</strong> GLM 5.3, GLM 5.3 Flash, Kimi K3.1 Pro, DeepSeek 4.1 Flash. No API key in the sandbox. Zero data retention beyond the sandbox lifetime. BYOK is optional.</li>
+    <li><strong>sbx+ $20/mo.</strong> One always-on cloud sandbox, $30/mo inference credit, extra sandboxes at $0.07/vCPU-hr. sbx flex is pay-as-you-go at the same compute rate.</li>
+  </ul>
+  <p class="strip-note">Those plan figures are from Docker’s 17 December 2026 post. Token rates on this page are simulated, in the shape of the public card. Traces are scripted.</p>
+
+  <section class="bench" aria-labelledby="setup-heading">
+    <div class="bench-head">
+      <h2 id="setup-heading">Setup</h2>
+      <p class="note">Pick the agent, where it runs, and which model answers.</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Agent">
+        <span>Agent</span>
+        <button type="button" data-agent="Claude Code" aria-pressed="true">Claude Code</button>
+        <button type="button" data-agent="Codex" aria-pressed="false">Codex</button>
+        <button type="button" data-agent="Hermes" aria-pressed="false">Hermes</button>
+        <button type="button" data-agent="OpenCode" aria-pressed="false">OpenCode</button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Where the sandbox runs">
+        <span>Place</span>
+        <button type="button" data-mode="local" aria-pressed="true">Local</button>
+        <button type="button" data-mode="cloud" aria-pressed="false">Cloud 24/7</button>
+      </div>
+      <label>Model
+        <select id="model">
+          <option>GLM 5.3</option>
+          <option selected>GLM 5.3 Flash</option>
+          <option>Kimi K3.1 Pro</option>
+          <option>DeepSeek 4.1 Flash</option>
+          <option value="BYOK">BYOK frontier model</option>
+        </select>
+      </label>
+      <label class="check"><input id="lid" type="checkbox"> Close laptop lid</label>
+      <label class="check"><input id="unsandboxed" type="checkbox"> Unsandboxed host</label>
+      <label class="check"><input id="topup" type="checkbox"> Auto top-up</label>
+      <label id="spend-wrap" hidden>Simulated inference spend <output id="spend-out">$0.06</output>
+        <input id="spend" type="range" min="0" max="40" value="0.06" step="0.01">
+      </label>
+    </div>
+  </section>
+
+  <section class="zones" aria-labelledby="zones-heading">
+    <h2 id="zones-heading" class="sr">Three zones</h2>
+    <article class="zone host" data-zone="host">
+      <p class="kicker">Host machine</p>
+      <h3>Your laptop</h3>
+      <ul>
+        <li>repo mount <code>/home/dev/ledger</code></li>
+        <li><code>~/.ssh/id_rsa</code></li>
+        <li><code>.env</code></li>
+        <li>login keychain</li>
+      </ul>
+      <p class="note" id="host-note">The wall keeps these off the agent.</p>
+    </article>
+    <div class="wall" id="wall" aria-hidden="true"><span>microVM wall</span></div>
+    <article class="zone sandbox" data-zone="sandbox">
+      <p class="kicker">Sandbox microVM</p>
+      <h3 id="agent-name">Claude Code</h3>
+      <p id="place-note">Local microVM. Free compute. Sleeps with the lid.</p>
+      <p class="badge" id="iso-badge">Isolated from host secrets</p>
+    </article>
+    <article class="zone infer" data-zone="infer">
+      <p class="kicker">Docker inference proxy</p>
+      <h3 id="model-name">GLM 5.3 Flash</h3>
+      <p class="badge" id="key-badge">No API key in sandbox</p>
+      <p class="badge" id="retain-badge">Zero data retention</p>
+      <p class="warn" id="byok-warn" hidden>BYOK: a frontier key is present. That key is yours to guard.</p>
+    </article>
+  </section>
+
+  <section class="bench" aria-labelledby="scene-heading">
+    <div class="bench-head">
+      <h2 id="scene-heading">Scenario</h2>
+      <p id="scene-status" class="note" role="status"></p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Scenario">
+      <button type="button" data-scene="overnight" aria-pressed="true">Overnight refactor &amp; tests</button>
+      <button type="button" data-scene="audit" aria-pressed="false">Prompt-injected dependency audit</button>
+      <button type="button" data-scene="swarm" aria-pressed="false">Parallel swarm</button>
+    </div>
+    <label id="extra-wrap" hidden>Extra cloud sandboxes <output id="extra-out">3</output>
+      <input id="extra" type="range" min="1" max="8" value="3">
+    </label>
+    <div class="actions">
+      <button type="button" id="step">Step</button>
+      <button type="button" id="run">Run</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <ol class="trace" id="trace" aria-live="polite"></ol>
+  </section>
+
+  <section class="bench" aria-labelledby="cost-heading">
+    <div class="bench-head">
+      <h2 id="cost-heading">Cost and credit</h2>
+      <p class="note">Local compute is free. Cloud compute is $0.07/vCPU-hr from the post.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Plan">
+      <button type="button" data-plan="local" aria-pressed="true">Local (free compute)</button>
+      <button type="button" data-plan="flex" aria-pressed="false">sbx flex</button>
+      <button type="button" data-plan="sbxplus" aria-pressed="false">sbx+</button>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Plan</dt>
+        <dd id="m-plan">Local</dd>
+      </div>
+      <div>
+        <dt>Compute</dt>
+        <dd id="m-compute">$0.00</dd>
+      </div>
+      <div>
+        <dt>Inference</dt>
+        <dd id="m-infer">$0.00</dd>
+      </div>
+      <div>
+        <dt>sbx+ month</dt>
+        <dd id="m-month">—</dd>
+      </div>
+    </dl>
+    <div class="bar" role="img" aria-label="sbx+ inference credit used">
+      <span id="credit-bar"></span>
+    </div>
+    <p id="credit-note" class="note"></p>
+    <p class="fine">sbx+ is $20/mo with one always-on sandbox and $30/mo of inference. When that $30 is gone, inference pauses unless auto top-up is on. sbx flex starts with a $50 compute credit, then $0.07/vCPU-hr plus per-token inference. A $250 compute credit on sbx+ is redeemable through January 2027. Token counts here are a stand-in for one overnight job.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/Docker">@Docker</a> on 17 December 2026, “Docker Sandboxes Now Come with Built-in Inference,” and <a href="https://www.docker.com/blog/docker-sandboxes-built-in-inference/">the post by Srini Sekaran</a>. Agents named in the post: Claude Code, Codex, Hermes, OpenCode. Token rates, the event trace, and the swarm clock are simulated. No model is called. No sandbox is created.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The plan figures above are still the post’s.</p></noscript>
+  <script src="sandbox.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
