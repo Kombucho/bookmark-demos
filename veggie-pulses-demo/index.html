@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Veggies and pulses</title>
+  <meta name="description" content="Fall 2026 fresh-market shipments against shipping-point prices, plus pulses, processing tomatoes, potatoes, mushrooms, and a winter El Niño what-if. Report figures from USDA ERS VGS-380. The sliders are a browser model.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Mixed vegetables, mixed trends</p>
+      <h1>Veggies and pulses</h1>
+      <p class="deck">October–November 2026 shipments and shipping-point prices moved in different directions by crop. Near-record yields cushioned some acreage cuts. A strengthening El Niño sits over the winter fresh-market crop in southern California and eastern Florida.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Five crops on the chart.</strong> Iceberg, romaine, broccoli, cauliflower, and jalapeño peppers. Percent change, October–November 2026 versus October–November 2025.</li>
+    <li><strong>Two callouts.</strong> Roma tomatoes: reduced shipments, shipping-point prices more than doubled. Yellow onions: prices nearly doubled despite higher total dry onion shipments.</li>
+    <li><strong>Acreage and yield.</strong> California processing tomatoes: multi-decade-low acreage, second-highest yield on record, 10.0 million tons expected. Potatoes: 387.8 million cwt, yield 440 cwt/acre.</li>
+    <li><strong>Honesty.</strong> Chart points, sector cards, and the El Niño quotation are VGS-380 figures. Acreage × yield sliders and the delay/price-pressure numbers are this page’s what-if model.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="quad-heading">
+    <div class="bench-head">
+      <h2 id="quad-heading">Fall 2026 divergence</h2>
+      <p class="note">Shipment change on x. Shipping-point price change on y. VGS-380 chart figures.</p>
+    </div>
+    <div class="quad-wrap">
+      <svg id="chart" viewBox="0 0 640 420" role="img" aria-label="Scatter of five fresh-market crops by shipment change and price change"></svg>
+      <div>
+        <div class="cards" id="crop-cards"></div>
+        <article class="detail" id="detail">
+          <p class="tag" id="detail-tag">VGS-380</p>
+          <h3 id="detail-name">Iceberg lettuce</h3>
+          <p id="detail-story"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="sector-heading">
+    <div class="bench-head">
+      <h2 id="sector-heading">2026 sector and pulses</h2>
+      <p class="note">Every line in this panel is a VGS-380 report figure.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Sector">
+      <button type="button" data-sector="peas" aria-pressed="true">Peas</button>
+      <button type="button" data-sector="beans" aria-pressed="false">Dry beans</button>
+      <button type="button" data-sector="lentils" aria-pressed="false">Lentils</button>
+      <button type="button" data-sector="chickpeas" aria-pressed="false">Chickpeas</button>
+      <button type="button" data-sector="tomatoes" aria-pressed="false">Processing tomatoes</button>
+      <button type="button" data-sector="potatoes" aria-pressed="false">Potatoes</button>
+      <button type="button" data-sector="mushrooms" aria-pressed="false">Mushrooms</button>
+    </div>
+    <article class="detail" id="sector-card">
+      <p class="tag" id="sector-group">Pulses</p>
+      <h3 id="sector-name">Dry edible peas</h3>
+      <ul id="sector-lines"></ul>
+    </article>
+  </section>
+
+  <section class="bench" aria-labelledby="lab-heading">
+    <div class="bench-head">
+      <h2 id="lab-heading">Acreage, yield, and El Niño</h2>
+      <p class="note">Baselines are VGS-380. Slider outputs are the what-if model.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="What-if crop">
+      <button type="button" data-lab="tomatoes" aria-pressed="true">Processing tomatoes</button>
+      <button type="button" data-lab="potatoes" aria-pressed="false">Potatoes</button>
+    </div>
+    <label class="slider">Acreage versus the 2026 report baseline <output id="acre-out">100%</output>
+      <input id="acre" type="range" min="0.7" max="1.15" step="0.01" value="1">
+    </label>
+    <label class="slider">Yield versus the 2026 report baseline <output id="yield-out">100%</output>
+      <input id="yield" type="range" min="0.75" max="1.15" step="0.01" value="1">
+    </label>
+    <div class="seg" role="radiogroup" aria-label="Winter 2026/27 rainfall">
+      <span>Winter 2026/27</span>
+      <button type="button" data-rain="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-rain="strong" aria-pressed="false">Strong El Niño, SoCal and E. Florida</button>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Report baseline</dt>
+        <dd id="m-base">10.0</dd>
+      </div>
+      <div>
+        <dt>What-if output</dt>
+        <dd id="m-out">10.0</dd>
+      </div>
+      <div>
+        <dt>Field delay, model</dt>
+        <dd id="m-delay">0 d</dd>
+      </div>
+      <div>
+        <dt>Price pressure, model</dt>
+        <dd id="m-price">1.00×</dd>
+      </div>
+    </dl>
+    <p class="fine" id="lab-note"></p>
+    <p class="fine" id="nino-note"></p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/USDA_ERS/status/2133643923423945118">@USDA_ERS</a> on 17 December 2026 and <a href="https://www.ers.usda.gov/publications/116038">Vegetables and Pulses Outlook: December 2026</a> (VGS-380) by Wilma V. Davis, Catharine Weber, Helen Wakefield, and Seth Wechsler. Fresh-market percents, processing-tomato, potato, mushroom, pulse, and El Niño statements on this page follow that report. The acreage × yield arithmetic, the 12-day delay, and the 1.18× price-pressure factor under Strong El Niño are an interactive what-if model. They are not ERS forecasts.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The VGS-380 figures in the notes above still stand.</p></noscript>
+  <script src="outlook.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
