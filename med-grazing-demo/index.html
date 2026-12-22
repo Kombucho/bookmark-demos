@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Mediterranean grazing</title>
+  <meta name="description" content="An Italian Mediterranean estate of pasture, forest understory, grazed firebreaks, and maquis. Seasons cycle. A summer spark tests the fuel. An illustrative model inspired by Pardini et al. (1999), not field coefficients.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Grazing as land management</p>
+      <h1>Mediterranean grazing</h1>
+      <p class="deck">On an Italian Mediterranean estate, the herd is a tool for pasture, woodland understory, and firebreak strips. Wet spring, dry summer, autumn regrowth, mild winter. Abandonment lets maquis close and summer fuel pile up. Heavy stocking strips cover. Rotation tries to keep livestock, fire safety, and the wood in the same year.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Four resources.</strong> Open pasture, oak and pine understory, sown or kept firebreak strips, and a maquis edge. The 1999 note treats grazing as multiple-use across those lands, including forest.</li>
+    <li><strong>Season.</strong> Animals can use natural and sown pasture from late winter through spring. In summer, firebreaks are grazed first. That sequence is the EurekaMag summary of the paper, not a calendar from a field sheet.</li>
+    <li><strong>Two failures.</strong> Abandonment lets shrubs encroach and leaves dry fuel. Overgrazing opens soil and checks woodland regeneration.</li>
+    <li><strong>Honesty.</strong> Seasonal growth, browsing, and fire spread here are an illustrative browser model inspired by Pardini et al. (1999). They are not measured field coefficients from the paper.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="map-heading">
+    <div class="bench-head">
+      <h2 id="map-heading">Estate map</h2>
+      <p id="season-status" class="note" role="status"></p>
+    </div>
+    <canvas id="map" width="720" height="440" aria-label="Mediterranean estate map. Parcels change with season, grazing, and fire."></canvas>
+    <div class="legend" aria-hidden="true">
+      <span><i class="swatch pasture"></i> Open pasture</span>
+      <span><i class="swatch forest"></i> Oak/pine understory</span>
+      <span><i class="swatch firebreak"></i> Firebreak strips</span>
+      <span><i class="swatch maquis"></i> Maquis edge</span>
+      <span><i class="swatch burn"></i> Burned</span>
+    </div>
+    <div class="actions">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="step">Step season</button>
+      <button type="button" id="spark">Summer spark / fire test</button>
+      <button type="button" id="reset">Reset estate</button>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="manage-heading">
+    <div class="bench-head">
+      <h2 id="manage-heading">Management</h2>
+      <p class="note">Presets set a starting stocking rate. The slider still moves after that.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Grazing strategy">
+      <button type="button" data-strategy="abandonment" aria-pressed="false">Abandonment</button>
+      <button type="button" data-strategy="continuous" aria-pressed="false">Continuous grazing</button>
+      <button type="button" data-strategy="rotation" aria-pressed="true">Seasonal rotation</button>
+      <button type="button" data-strategy="firebreak" aria-pressed="false">Multi-use firebreak priority</button>
+    </div>
+    <label class="slider">Stocking rate
+      <span class="slider-row"><output id="stock-out">0.42</output> LU/ha</span>
+      <input id="stock" type="range" min="0" max="1.4" step="0.02" value="0.42">
+    </label>
+    <div class="seg" role="radiogroup" aria-label="Herd mix">
+      <span>Herd</span>
+      <button type="button" data-herd="sheep" aria-pressed="false">Sheep</button>
+      <button type="button" data-herd="cattle" aria-pressed="false">Cattle</button>
+      <button type="button" data-herd="mixed" aria-pressed="true">Mixed</button>
+    </div>
+    <p class="fine">Sheep take more shrub. Cattle take more grass. Mixed sits between them. LU/ha is livestock units per hectare on this toy estate.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="read-heading">
+    <div class="bench-head">
+      <h2 id="read-heading">Multi-use readouts</h2>
+      <p id="story" class="note" role="status"></p>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Forage and livestock</dt>
+        <dd id="m-live">—</dd>
+      </div>
+      <div>
+        <dt>Wildfire safety</dt>
+        <dd id="m-safe">—</dd>
+      </div>
+      <div>
+        <dt>Biodiversity and woodland</dt>
+        <dd id="m-bio">—</dd>
+      </div>
+      <div>
+        <dt>Multi-use score</dt>
+        <dd id="m-multi">—</dd>
+      </div>
+    </dl>
+    <div class="parcels" id="parcels"></div>
+    <figure>
+      <figcaption>Multi-use score across seasons</figcaption>
+      <canvas id="sparkline" width="720" height="120" aria-label="Multi-year sparkline of the multi-use score"></canvas>
+    </figure>
+    <p class="fine">Wildfire safety is the inverse of dry fuel load, weighted toward firebreak strips and forest understory. Biodiversity and woodland regeneration fall when the wood is grazed hard or when shrubs close the pasture. The sparkline records the multi-use score after each season.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/EurekaMag/status/2133713255692399010">@EurekaMag</a> on 17 December 2026, linking <a href="https://eurekamag.com/research/003/155/003155255.php">Grazing system management for land multiple-use in an Italian Mediterranean environment</a> by A. Pardini, G. Argenti, N. Staglianò, and S. Sabatini, VIth International Rangeland Congress, Townsville, 1999, pp. 296–297. The <a href="https://flore.unifi.it/handle/2158/19374">FLORE record</a> gives the same citation and the abstract: grazing systems in a Mediterranean environment based on different resources, including forests. The seasonal growth, browsing, and fire-spread dynamics on this page are an illustrative browser model inspired by Pardini et al. (1999), not measured field coefficients from the paper.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The four resources and the honesty note above still stand.</p></noscript>
+  <script src="estate.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
