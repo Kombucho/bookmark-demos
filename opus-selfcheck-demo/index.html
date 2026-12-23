@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Opus 5.6 self-check</title>
+  <meta name="description" content="A three-part workbench: a 1,000-link Markdown race at 3.96 s and 0.03 s, a motor PCB whose center hole grows from 12 mm to 22 mm against 70 DRC checks, and a CLAUDE.md self-check budget. Figures from the 21 December 2026 guide. Timelines are illustrative. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Measure, then check</p>
+      <h1>Opus 5.6 self-check</h1>
+      <p class="deck">Three findings from the guide, running as toys. A paragraph of 1,000 links fills at the reported speeds. A motor board takes a blue-pen hole change. A budget splits coding from self-checking. No model is called. The race times, the 70 checks, and the pass counts are the guide’s.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Markdown race.</strong> Python-Markdown 3.11.4 takes about 4 seconds on that paragraph. Opus 5.5’s lane fills in 3.96 s, and 2 of 5 runs found the biggest slowdown. Opus 5.6’s lane fills in 0.03 s, and 5 of 5 runs found it.</li>
+    <li><strong>Hole change.</strong> The center hole goes from 12 mm to 22 mm, and a smaller hole moves. White lines are connections still missing. Opus 5.5’s board already had 16 missing before the change.</li>
+    <li><strong>Seventy checks.</strong> At max effort, Opus 5.6 passed all 70 in 3 of 5 runs, and in 4 of 5 after one review round. Opus 5.5 passed in 0 of 5, either time.</li>
+    <li><strong>Honesty.</strong> Benchmark figures are from Addy Osmani’s 21 December 2026 guide. The timeline bars are illustrative. This page does not run Python-Markdown or a DRC tool.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="race-heading">
+    <div class="bench-head">
+      <h2 id="race-heading">1,000-link Markdown race</h2>
+      <p id="race-status" class="note" role="status"></p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Prompt style">
+      <span>Prompt</span>
+      <button type="button" data-prompt="open" aria-pressed="true">Open-ended, measurable score</button>
+      <button type="button" data-prompt="steps" aria-pressed="false">Prescriptive steps</button>
+    </div>
+    <pre class="prompt" id="prompt-text"></pre>
+    <div class="race">
+      <article>
+        <h3>Opus 5.5</h3>
+        <p class="fine">3.96 s · 2 of 5 runs found the biggest slowdown</p>
+        <div id="grid-55" class="grid" aria-label="Opus 5.5, one square per link"></div>
+        <p id="time-55" class="clock">0.00 s</p>
+      </article>
+      <article>
+        <h3>Opus 5.6</h3>
+        <p class="fine">0.03 s · 5 of 5 runs found the biggest slowdown</p>
+        <div id="grid-56" class="grid" aria-label="Opus 5.6, one square per link"></div>
+        <p id="time-56" class="clock">0.00 s</p>
+      </article>
+    </div>
+    <div class="actions">
+      <button type="button" id="run-race">Run race</button>
+      <button type="button" id="replay-race">Replay</button>
+    </div>
+    <p class="fine">Each square is one of the 1,000 links in a single paragraph, filled at the guide’s real speeds with the code each model left behind in most of its runs. The biggest slowdown: after converting each link, the library read the whole paragraph again. Both ran at medium effort, with no web access.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="pcb-heading">
+    <div class="bench-head">
+      <h2 id="pcb-heading">Motor PCB, Fig I</h2>
+      <p id="pcb-status" class="note" role="status"></p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Board pass">
+      <button type="button" data-board="raw" aria-pressed="true">Unverified first pass</button>
+      <button type="button" data-board="verified" aria-pressed="false">Self-checked + review round</button>
+    </div>
+    <div class="pcb-wrap">
+      <svg id="board" viewBox="0 0 360 360" role="img" aria-label="Circular motor circuit board with copper coils, a center hole, and a mounting hole"></svg>
+      <div>
+        <label class="slider">Center hole
+          <span class="slider-row"><output id="hole-out">12</output> mm</span>
+          <input id="hole" type="range" min="12" max="22" step="0.5" value="12">
+        </label>
+        <div class="actions">
+          <button type="button" id="blue-pen">Send blue-pen revision (12 mm → 22 mm)</button>
+        </div>
+        <p class="fine">Copper traces are the motor coils. Drag the hole, or send the markup. The smaller mounting hole shifts with it. Simulated boards. They have not been built.</p>
+        <p id="drc-score" class="score"></p>
+        <ol id="drc" class="drc"></ol>
+      </div>
+    </div>
+    <p class="fine">The guide’s pass counts stay on the strip: Opus 5.6, 3/5 at max effort and 4/5 after one review round; Opus 5.5, 0/5 both times. The checklist on this page follows the toggle and the hole size. It is a toy of those 70 checks.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="budget-heading">
+    <div class="bench-head">
+      <h2 id="budget-heading">Self-check budget and CLAUDE.md</h2>
+      <p class="note">Timeline is illustrative. Model names and API figures are the guide’s.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Task profile">
+      <button type="button" data-profile="copy" aria-pressed="false">One-line copy edit</button>
+      <button type="button" data-profile="feature" aria-pressed="true">Feature / bug fix</button>
+      <button type="button" data-profile="migration" aria-pressed="false">Risky DB migration</button>
+      <button type="button" data-profile="open" aria-pressed="false">Open problem with a score</button>
+    </div>
+    <fieldset class="rules">
+      <legend>CLAUDE.md testing rules</legend>
+      <label><input type="checkbox" data-rule="changed" checked> Run the tests for what you changed, once.</label>
+      <label><input type="checkbox" data-rule="suite" checked> Run the full suite once at the end.</label>
+      <label><input type="checkbox" data-rule="nobench" checked> Don’t benchmark or re-run passing tests unless asked.</label>
+      <label><input type="checkbox" data-rule="extra" checked> List extra work and leave it alone.</label>
+    </fieldset>
+    <div class="seg" role="radiogroup" aria-label="Review rounds">
+      <span>Review rounds</span>
+      <button type="button" data-rounds="0" aria-pressed="true">0</button>
+      <button type="button" data-rounds="1" aria-pressed="false">1 subagent blind-test</button>
+      <button type="button" data-rounds="2" aria-pressed="false">2 subagent blind-test</button>
+    </div>
+    <div class="bar" role="img" aria-label="Illustrative coding versus self-checking time">
+      <span id="bar-code"></span>
+      <span id="bar-check"></span>
+    </div>
+    <p id="bar-note" class="fine"></p>
+    <dl class="meters">
+      <div>
+        <dt>Start with</dt>
+        <dd id="m-model">Opus 5.6 at medium</dd>
+      </div>
+      <div>
+        <dt>Coding, illustrative</dt>
+        <dd id="m-code">—</dd>
+      </div>
+      <div>
+        <dt>Self-check, illustrative</dt>
+        <dd id="m-check">—</dd>
+      </div>
+      <div>
+        <dt>Fable 5.2</dt>
+        <dd>Lead agents</dd>
+      </div>
+    </dl>
+    <p id="model-why" class="fine"></p>
+    <ul class="api">
+      <li><code>max_tokens: 128,000</code>, streamed. Thinking counts toward that cap.</li>
+      <li>Compaction: at least <code>16,000</code> tokens, or <code>64,000</code> at xhigh or max effort.</li>
+      <li>If pauses often exceed 5 minutes, consider the 1-hour cache. It costs more to write.</li>
+    </ul>
+    <p class="fine">Claude Code sets those API figures for you. A harness of your own has to set them. Fable 5.2 is still the guide’s choice for leading other agents and for days of unattended work.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/ClaudeDevs/status/2135116570699657491">@ClaudeDevs’s post</a> and <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6">Getting the most out of Opus 5.6</a> by Addy Osmani, claude.dev Blog, 21 December 2026. Race times, run counts, the 12 mm to 22 mm hole, the 16 missing connections, the 70 checks, the CLAUDE.md lines, and the API figures are the guide’s. Timeline bars on this page are illustrative. No model is called.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The guide’s figures above still stand.</p></noscript>
+  <script src="selfcheck.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

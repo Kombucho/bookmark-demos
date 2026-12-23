@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Postgres queue</title>
+  <meta name="description" content="A toy jobs heap, B-tree leaf, and autovacuum. Overlapping analytics pin the MVCC horizon so dead tuples stay. Traffic Control opens a gap and vacuum can sweep. The 15-minute figures are from the PlanetScale article. The heap is simulated.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Dead tuples, then the horizon</p>
+      <h1>Postgres queue</h1>
+      <p class="deck">Workers insert a job, claim it with <code>FOR UPDATE SKIP LOCKED</code>, and delete it. The delete only sets <code>xmax</code>. Vacuum can remove that tuple only after every snapshot older than that <code>xmax</code> has gone. Overlapping analytics keep the oldest snapshot still, so the B-tree walks dead leaf pointers before it finds a live pending job.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>The claim.</strong> <code>SELECT … WHERE status = 'pending' ORDER BY run_at LIMIT 1 FOR UPDATE SKIP LOCKED</code>, then <code>DELETE</code>. A live row has <code>xmax = 0</code>.</li>
+    <li><strong>The horizon.</strong> The oldest active XID. A dead tuple with <code>xmax</code> at or after that XID stays, even if autovacuum wakes.</li>
+    <li><strong>Overlap.</strong> Three analytics queries, none long enough to trip a timeout, can still pin the horizon if one is always running.</li>
+    <li><strong>Honesty.</strong> The 15-minute strip is the article’s test: 800 jobs/s, 120-second analytics, PlanetScale Postgres. The heap, lock times, and backlog on this page are a scaled toy.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="heap-heading">
+    <div class="bench-head">
+      <h2 id="heap-heading">Heap and B-tree leaf</h2>
+      <p id="heap-status" class="note" role="status"></p>
+    </div>
+    <div class="split">
+      <div>
+        <p class="tag">Heap · jobs</p>
+        <div id="heap" class="heap" role="list" aria-label="Heap tuples"></div>
+        <p class="legend">
+          <span><i class="swatch live"></i> live, xmax 0</span>
+          <span><i class="swatch reclaim"></i> reclaimable dead</span>
+          <span><i class="swatch pinned"></i> pinned dead</span>
+        </p>
+      </div>
+      <div>
+        <p class="tag">Index leaf · run_at order</p>
+        <div id="leaf" class="leaf" aria-label="B-tree leaf pointers in run_at order"></div>
+        <p id="scan-note" class="fine"></p>
+        <article class="inspect" id="inspect">
+          <p class="tag">Tuple</p>
+          <p id="inspect-body">Click a heap cell. <code>ctid</code> is the page and offset. <code>xmin</code> inserted it. <code>xmax</code> is 0 until a delete.</p>
+        </article>
+      </div>
+    </div>
+    <div class="horizon" aria-hidden="true">
+      <span>MVCC horizon</span>
+      <b id="horizon-mark"></b>
+      <span id="horizon-label"></span>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="work-heading">
+    <div class="bench-head">
+      <h2 id="work-heading">Workload lanes</h2>
+      <p id="lane-status" class="note" role="status"></p>
+    </div>
+    <div class="lanes">
+      <article>
+        <h3>Queue workers</h3>
+        <ol id="workers" class="workers"></ol>
+      </article>
+      <article>
+        <h3>Analytics</h3>
+        <ol id="analytics" class="analytics"></ol>
+        <p id="retry-note" class="fine"></p>
+      </article>
+      <article>
+        <h3>Autovacuum</h3>
+        <p id="vac-note"></p>
+      </article>
+    </div>
+    <div class="actions">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="step">Step</button>
+      <button type="button" id="vacuum">VACUUM</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <label class="check"><input id="traffic" type="checkbox"> Traffic Control, max 1 analytics query at a time</label>
+    <div class="seg" role="radiogroup" aria-label="Analytics concurrency">
+      <span>Analytics</span>
+      <button type="button" data-conc="0" aria-pressed="false">0</button>
+      <button type="button" data-conc="1" aria-pressed="false">1 serialized</button>
+      <button type="button" data-conc="3" aria-pressed="true">3 overlapping</button>
+    </div>
+    <label class="slider">Analytics duration
+      <span class="slider-row"><output id="dur-out">8</output> s, toy clock</span>
+      <input id="dur" type="range" min="3" max="16" step="1" value="8">
+    </label>
+    <label class="slider">Job rate
+      <span class="slider-row"><output id="rate-out">6</output> jobs / s, toy clock</span>
+      <input id="rate" type="range" min="2" max="14" step="1" value="6">
+    </label>
+    <label class="slider">Autovacuum naptime
+      <span class="slider-row"><output id="nap-out">4</output> s, toy clock</span>
+      <input id="nap" type="range" min="2" max="10" step="1" value="4">
+    </label>
+    <p class="fine">Postgres defaults <code>autovacuum_naptime</code> to 1 minute. This clock is shortened so a nap fits on the page. Click VACUUM while analytics overlap and the reclaim count stays 0. Click it in a gap and reclaimable dead tuples leave the heap.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="tele-heading">
+    <div class="bench-head">
+      <h2 id="tele-heading">Live telemetry</h2>
+      <p class="note">Toy clock. Not the 15-minute test.</p>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Queue backlog</dt>
+        <dd id="m-backlog">0</dd>
+      </div>
+      <div>
+        <dt>Lock time</dt>
+        <dd id="m-lock">2 ms</dd>
+      </div>
+      <div>
+        <dt>Dead tuples</dt>
+        <dd id="m-dead">0</dd>
+      </div>
+      <div>
+        <dt>Horizon / XID</dt>
+        <dd id="m-xid">—</dd>
+      </div>
+    </dl>
+    <p id="dead-split" class="fine"></p>
+    <figure>
+      <figcaption>Backlog, lock time, dead tuples, horizon</figcaption>
+      <canvas id="spark" width="960" height="140" aria-label="Sparkline of backlog, lock time, dead tuples, and the MVCC horizon"></canvas>
+    </figure>
+    <ol id="log" class="log" aria-live="polite"></ol>
+  </section>
+
+  <section class="bench strip" aria-labelledby="bench-heading">
+    <div class="bench-head">
+      <h2 id="bench-heading">PlanetScale 15-minute benchmark</h2>
+      <p class="note">Article figures. Separate from the toy above.</p>
+    </div>
+    <p class="fine">Same enhanced workload twice: 800 jobs/s, 3 analytics workers on 120-second queries, 15 minutes, PlanetScale Postgres. Traffic Control caps <code>action=analytics</code> at 1 worker. Blocked queries retry. 15 analytics queries completed in those 15 minutes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Traffic Control disabled</th>
+            <th>Traffic Control enabled</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Queue backlog</th><td>155,000 jobs</td><td>0 jobs</td></tr>
+          <tr><th>Lock time</th><td>300ms+</td><td>2ms</td></tr>
+          <tr><th>Dead tuples at end</th><td>383,000</td><td>0–23,000 cycling</td></tr>
+          <tr><th>Analytics queries</th><td>3 concurrent, overlapping</td><td>1 at a time, 2 retrying</td></tr>
+          <tr><th>VACUUM effectiveness</th><td>Blocked (horizon always pinned)</td><td>Normal (windows between queries)</td></tr>
+          <tr><th>Outcome</th><td>Death spiral</td><td>Completely stable</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/PlanetScale/status/2135419989230309610">@PlanetScale’s post</a> and <a href="https://planetscale.com/blog/keeping-a-postgres-queue-healthy">Keeping a Postgres queue healthy</a> by Simeon Griggs, PlanetScale, 10 April 2026. The 15-minute table is that article’s. Heap tuples, the toy clock, lock times, and backlog on this page are simulated. No database is contacted.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The 15-minute figures above are still the article’s.</p></noscript>
+  <script src="queue.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
