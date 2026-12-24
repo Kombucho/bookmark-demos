@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>RLM memory</title>
+  <meta name="description" content="A toy event-log workbench. Vanilla log_query, log_search, and log_vec_search dump raw rows into a bounded root window. An RLM keeps a JS REPL, stages hits in off-context state, and fans out infer.run. Two synthetic logs follow the essay’s style-based and pos-vs-neg strategies. Frontier Memory figures stay in a separate strip. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Generate the retrieval, then compress</p>
+      <h1>RLM memory</h1>
+      <p class="deck">A root window is bounded. An ordered event log is not. Vanilla tools return raw rows into that window. A recursive language model writes a JS program, keeps rows in off-context <code>state</code>, and fans out <code>infer.run</code> until only the task-relevant bits come back. The logs on this page are toys. The Frontier Memory strip is the essay’s.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Vanilla.</strong> <code>log_query</code>, <code>log_search</code>, and <code>log_vec_search</code> read the log. Every hit lands in one root context.</li>
+    <li><strong>RLM.</strong> A stateful JS REPL runs <code>threads.query(sql)</code>, keeps a <code>state</code> buffer, and maps slices through <code>Promise.all</code> and <code>infer.run(prompt, { schema })</code>.</li>
+    <li><strong>Two toys.</strong> Style-based retrieval hides a convention at the end of an unrelated wrap-up. Pos-vs-neg contrast hides a rounding rule in accepted and rejected last steps.</li>
+    <li><strong>Honesty.</strong> No model is called. Token counts are characters divided by four. The 15-task, 800-session figures below are Arjun Kumar’s, 23 December 2026.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="work-heading">
+    <div class="bench-head">
+      <h2 id="work-heading">Retrieval workbench</h2>
+      <p id="run-status" class="note" role="status"></p>
+    </div>
+
+    <div class="seg" role="radiogroup" aria-label="Agent mode">
+      <span>Mode</span>
+      <button type="button" data-mode="vanilla" aria-pressed="true">Vanilla direct tools</button>
+      <button type="button" data-mode="rlm" aria-pressed="false">RLM stateful REPL</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Retrieval strategy">
+      <span>Strategy</span>
+      <button type="button" data-strategy="topic" aria-pressed="true">Topic-only</button>
+      <button type="button" data-strategy="style" aria-pressed="false">Style-vector</button>
+      <button type="button" data-strategy="contrast" aria-pressed="false">Pos-vs-neg contrast</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Toy log">
+      <span>Toy log</span>
+      <button type="button" data-scenario="style" aria-pressed="true">Style · nacre changelog</button>
+      <button type="button" data-scenario="contrast" aria-pressed="false">Contrast · Brightpath surplus</button>
+    </div>
+    <label class="check"><input id="staging" type="checkbox" checked> Off-context <code>state</code> staging. Off dumps raw rows into the root window.</label>
+    <label class="slider">Batch size for <code>infer.run</code>
+      <span class="slider-row"><output id="batch-out">4</output> rows per sub-call</span>
+      <input id="batch" type="range" min="2" max="8" step="1" value="4">
+    </label>
+    <p id="task-line" class="fine"></p>
+    <div class="actions">
+      <button type="button" id="step">Step</button>
+      <button type="button" id="run">Run</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="scan-heading">
+    <div class="bench-head">
+      <h2 id="scan-heading">Event log scan</h2>
+      <p class="note">Synthetic sessions. Click a cell.</p>
+    </div>
+    <div class="split">
+      <div>
+        <p class="tag">Ordered events</p>
+        <div id="log-grid" class="log-grid" role="list" aria-label="Toy event log"></div>
+        <p class="legend">
+          <span><i class="swatch idle"></i> unread</span>
+          <span><i class="swatch scan"></i> scanned</span>
+          <span><i class="swatch hit"></i> hit</span>
+          <span><i class="swatch needle"></i> hidden rule</span>
+        </p>
+      </div>
+      <div>
+        <article class="inspect" id="inspect">
+          <p class="tag">Event</p>
+          <p id="inspect-body">Click a cell. Each row is <code>(session_id, step, role, text)</code>.</p>
+        </article>
+        <p class="tag" style="margin-top:14px">REPL state · off-context</p>
+        <pre id="state-buf" class="code" aria-label="Off-context REPL state">{}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="infer-heading">
+    <div class="bench-head">
+      <h2 id="infer-heading">Parallel infer.run lanes</h2>
+      <p class="note">Scripted sub-calls. No model is invoked.</p>
+    </div>
+    <div id="lanes" class="lanes" aria-live="polite"></div>
+  </section>
+
+  <section class="bench" aria-labelledby="meter-heading">
+    <div class="bench-head">
+      <h2 id="meter-heading">Root context and verifier</h2>
+      <p class="note">Toy tokens. Cap is 920.</p>
+    </div>
+    <div class="meter-block">
+      <div class="meter-head">
+        <span>Root context window</span>
+        <b id="root-label">0 / 920</b>
+      </div>
+      <div class="meter" role="img" aria-label="Root context tokens, redundant versus task-relevant">
+        <span id="bar-rel" class="rel"></span>
+        <span id="bar-red" class="redun"></span>
+      </div>
+      <p class="legend">
+        <span><i class="swatch rel"></i> task-relevant</span>
+        <span><i class="swatch redun"></i> redundant</span>
+      </p>
+      <p id="overflow-note" class="fine"></p>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Root tokens</dt>
+        <dd id="m-root">0</dd>
+      </div>
+      <div>
+        <dt>Relevant</dt>
+        <dd id="m-rel">0</dd>
+      </div>
+      <div>
+        <dt>Redundant</dt>
+        <dd id="m-red">0</dd>
+      </div>
+      <div>
+        <dt>Verifier</dt>
+        <dd id="m-ver">—</dd>
+      </div>
+    </dl>
+    <ol id="checks" class="checks"></ol>
+    <p id="extract-note" class="fine"></p>
+  </section>
+
+  <section class="bench" aria-labelledby="trace-heading">
+    <div class="bench-head">
+      <h2 id="trace-heading">Generated retrieval program</h2>
+      <p class="note">SQL and JS for the current mode and strategy.</p>
+    </div>
+    <div class="split">
+      <div>
+        <p class="tag">Program</p>
+        <pre id="program" class="code"></pre>
+      </div>
+      <div>
+        <p class="tag">Extracted JSON</p>
+        <pre id="extracted" class="code">null</pre>
+        <p class="tag" style="margin-top:14px">Trace</p>
+        <ol id="trace" class="trace" aria-live="polite"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench strip" aria-labelledby="bench-heading">
+    <div class="bench-head">
+      <h2 id="bench-heading">Frontier Memory benchmark</h2>
+      <p class="note">Essay figures. Separate from the toy above.</p>
+    </div>
+    <p class="fine">Letta’s Frontier Memory benchmark: 15 tasks, 800 sessions, 48,105 events, ~46.5M tokens. 45 trials per arm across 3 runs. 12 of the 15 tasks use deterministic verifiers. Pass@1 is binary.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Vanilla Pass@1</th>
+            <th>RLM Pass@1</th>
+            <th>Gain</th>
+            <th>Vanilla cost / task</th>
+            <th>RLM cost / task</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Hydrogen</th><td>55.6%</td><td>64.4%</td><td>+8.9 pts</td><td>~$0.80</td><td>~$0.81</td></tr>
+          <tr><th>Opus 5.5</th><td>55.6%</td><td>71.1%</td><td>+15.6 pts</td><td>$7.71</td><td>$7.70</td></tr>
+          <tr><th>Neon</th><td>68.9%</td><td>75.6%</td><td>+6.7 pts</td><td>$2.67</td><td>$2.60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">RLM Hydrogen beats vanilla Opus 5.5 by 8.9 pts at ~10x lower cost. Off-context compression: the ~46.5M-token log was reasoned over with a median of 37.3K tokens. RLM agents put 20–40% fewer memory tokens in root context, staged a median of 327K tokens in REPL state (up to 8.9M on Neon), and distilled slices with a median of 23 Hydrogen sub-model calls.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Median memory tokens / task</th>
+            <th>Vanilla in root</th>
+            <th>RLM in root</th>
+            <th>RLM off-context state</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Hydrogen</th><td>36.6K</td><td>21.8K (−40% root)</td><td>321K</td></tr>
+          <tr><th>Opus 5.5</th><td>49.9K</td><td>40.1K (−20% root)</td><td>96.8K</td></tr>
+          <tr><th>Neon</th><td>65.7K</td><td>42.9K (−35% root)</td><td>1.56M</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">On the essay’s <code>cattrs-compositional-changelog</code> task, RLM Neon passed in two of three trials and vanilla Neon failed every attempt after 9–19 topic queries. On <code>apex-brightpath-seat-surplus</code>, vanilla Opus succeeded in one of three trials after 19–30 direct queries; RLM Opus succeeded in all three by splitting pos and neg sessions. Those traces are the essay’s. The nacre and Brightpath logs above are this page’s toys of the same two strategies.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/arjunkmrm/status/2135780988198567974">@arjunkmrm’s post</a> and <a href="https://hatchery.build/blog/generating-retrieval-algorithms-at-test-time">The bitter lesson for agent memory, part 2: Generating retrieval algorithms at test time using recursive language models</a> by Arjun Kumar, Hatchery, 23 December 2026. Pass@1, costs, token medians, and the two named benchmark tasks are the essay’s. The event logs, REPL, <code>infer.run</code> lanes, and verifier on this page are a browser toy. No model is called.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The Frontier Memory figures above are still the essay’s.</p></noscript>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
