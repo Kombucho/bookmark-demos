@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>ICLF agroforestry</title>
+  <meta name="description" content="A 100-hectare Integrated Crop–Livestock–Forestry parcel. Tree alleys, forage strips, grazing cattle, roots, soil carbon, and nutrient flows. Presets compare monoculture, open pasture, ICLS, and ICLF. Illustrative simulation grounded in the MDPI Agriculture Special Issue themes.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Trees, forage, cattle, soil</p>
+      <h1>ICLF agroforestry</h1>
+      <p class="deck">A 100-hectare farm drawn as a parcel and a soil cross-section. Tree alleys throw shade. Crop and forage strips take the alleys. Cattle graze. Roots, litterfall, manure, and forage uptake cycle nitrogen and carbon. Switch monoculture, open pasture, crop–livestock rotation, or full crop–livestock–forestry, then push shade, stocking, no-till, season, and a heatwave.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Four systems.</strong> Monoculture crop, open pasture, ICLS (crop–livestock rotation), and ICLF (integrated crop–livestock–forestry). Each preset sets shade, stocking, and no-till; the sliders still move after that.</li>
+    <li><strong>Shade and heat.</strong> Canopy shade runs 0–45%. Moderate shade is the sweet spot on the yield curve during a heatwave. Past about 32% the over-shading penalty shows.</li>
+    <li><strong>Animals and soil.</strong> Stocking is AU/ha. No-till and planting-green keep cover. Readouts cover cattle THI, forage and crop yield, net GHG, and an income-resilience index, plus a 10-year SOC chart.</li>
+    <li><strong>Honesty.</strong> The equations are an illustrative ecological and agronomic simulation grounded in the Special Issue’s themes. They are not field coefficients from a published paper.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="parcel-heading">
+    <div class="bench-head">
+      <h2 id="parcel-heading">Parcel and cross-section</h2>
+      <p id="parcel-status" class="note" role="status"></p>
+    </div>
+    <canvas id="farm" width="960" height="420" aria-label="ICLF parcel plan and soil cross-section with trees, forage, cattle, roots, and nutrient flows"></canvas>
+    <p class="legend">
+      <span><i class="swatch tree"></i> tree alley</span>
+      <span><i class="swatch crop"></i> crop strip</span>
+      <span><i class="swatch forage"></i> forage strip</span>
+      <span><i class="swatch cattle"></i> cattle</span>
+      <span><i class="swatch soc"></i> soil organic carbon</span>
+    </p>
+    <p class="fine">Animated flows: manure N/P from cattle, litterfall from the canopy, root exudates, and forage uptake. Play is on by default. Reduced-motion settings freeze the particles.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="manage-heading">
+    <div class="bench-head">
+      <h2 id="manage-heading">System and season</h2>
+      <p class="note">100 ha. AU/ha is animal units per hectare.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Farm system preset">
+      <button type="button" data-preset="monoculture" aria-pressed="false">Monoculture Crop</button>
+      <button type="button" data-preset="pasture" aria-pressed="false">Open Pasture</button>
+      <button type="button" data-preset="icls" aria-pressed="false">ICLS</button>
+      <button type="button" data-preset="iclf" aria-pressed="true">ICLF</button>
+    </div>
+    <label class="slider">Tree canopy shade / alley spacing
+      <span class="slider-row"><output id="shade-out">24</output>% shade · wider shade means closer alleys</span>
+      <input id="shade" type="range" min="0" max="45" step="1" value="24">
+    </label>
+    <label class="slider">Stocking density
+      <span class="slider-row"><output id="stock-out">1.0</output> AU/ha</span>
+      <input id="stock" type="range" min="0" max="3" step="0.05" value="1">
+    </label>
+    <label class="check"><input id="notill" type="checkbox" checked> No-till and planting-green cover</label>
+    <div class="seg" role="radiogroup" aria-label="Season">
+      <span>Season</span>
+      <button type="button" data-season="Spring" aria-pressed="false">Spring</button>
+      <button type="button" data-season="Summer" aria-pressed="true">Summer</button>
+      <button type="button" data-season="Autumn" aria-pressed="false">Autumn</button>
+      <button type="button" data-season="Winter" aria-pressed="false">Winter</button>
+    </div>
+    <label class="check"><input id="heat" type="checkbox"> Extreme heatwave / drought stress</label>
+  </section>
+
+  <section class="bench" aria-labelledby="read-heading">
+    <div class="bench-head">
+      <h2 id="read-heading">Agronomic and environmental metrics</h2>
+      <p id="story" class="note" role="status"></p>
+    </div>
+    <dl class="meters">
+      <div>
+        <dt>Cattle THI</dt>
+        <dd id="m-thi">—</dd>
+      </div>
+      <div>
+        <dt>Forage t/ha</dt>
+        <dd id="m-forage">—</dd>
+      </div>
+      <div>
+        <dt>Crop t/ha</dt>
+        <dd id="m-crop">—</dd>
+      </div>
+      <div>
+        <dt>Net GHG</dt>
+        <dd id="m-ghg">—</dd>
+      </div>
+      <div>
+        <dt>Comfort</dt>
+        <dd id="m-comfort">—</dd>
+      </div>
+      <div>
+        <dt>Income / resilience</dt>
+        <dd id="m-income">—</dd>
+      </div>
+      <div>
+        <dt>Air under canopy</dt>
+        <dd id="m-temp">—</dd>
+      </div>
+      <div>
+        <dt>Yield index</dt>
+        <dd id="m-yield">—</dd>
+      </div>
+    </dl>
+    <figure>
+      <figcaption>Forage and crop yield versus shade. The marker is the current shade. Heatwave raises the moderate-shade sweet spot.</figcaption>
+      <canvas id="yield" width="960" height="180" aria-label="Yield trade-off curve against canopy shade"></canvas>
+    </figure>
+    <figure>
+      <figcaption>Ten-year soil organic carbon (t/ha) and net GHG balance</figcaption>
+      <canvas id="soc" width="960" height="180" aria-label="Ten-year soil organic carbon and net greenhouse-gas chart"></canvas>
+    </figure>
+    <p class="fine">THI is a temperature–humidity index. Comfortable sits near 72; heat stress climbs after that. Net GHG adds enteric methane and nitrous oxide, then subtracts tree and soil carbon sequestration. The income index rewards a second and third product and penalises heat shock on unsheltered systems. All four numbers are this page’s sandbox.</p>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/AgricultureMdpi/status/2136092223808721374">@AgricultureMdpi’s post</a> and the MDPI <a href="https://www.mdpi.com/journal/agriculture/special_issues/03FUNO12VH"><i>Agriculture</i> Special Issue “Integrated Crop–Livestock Systems and Agroforestry for Sustainable Agriculture”</a>, Guest Editor <a href="https://www.mdpi.com/journal/agriculture/special_issues/03FUNO12VH">Dr. Caio Seiti Takiya</a>, Academic Department of Agrarian Sciences, Federal University of Technology — Paraná. Topics named by the issue include no-till, planting green, nutrient cycling, soil organic carbon, forage under shade, thermal comfort in silvopastoral systems, GHG and LCA, and plant–animal–soil interactions. The equations, drawings, and 10-year curves on this page are an illustrative ecological and agronomic simulation grounded in those themes.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The Special Issue themes above still stand.</p></noscript>
+  <script src="parcel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
