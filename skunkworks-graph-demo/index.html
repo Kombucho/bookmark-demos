@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Skunkworks graph</title>
+  <meta name="description" content="An interactive open-research coordination graph. Claims, methods, benchmarks, and a discover peer audit sit on one canvas. Independent audits update status badges. A compounding speedrun drops from 45.0 min to 0.665 min. Simulated sandbox inspired by sknk.ai.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Claims, runs, then a peer audit</p>
+      <h1>Skunkworks graph</h1>
+      <p class="deck">An open research record is a graph: claims, methods, benchmarks, and discoveries, linked by replicates, refutes, builds-on, and benchmarks. Click a node, filter by type or epistemic status, then run a simulated independent audit. The compounding speedrun widget is a sandbox of the public 45.0 min → 0.665 min NanoGPT record.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Open record.</strong> sknk.ai lists 231 nodes and 441 links on the AI &amp; Machine Learning tree, 1 discovery, and 9 open challenges. This canvas seeds seven flagship nodes from that record.</li>
+    <li><strong>Epistemic status.</strong> VERIFIED, UNREPLICATED, UNSUPPORTED, DISPUTED. SKW-0009 by @cybe starts UNREPLICATED. The online-weight claim starts UNSUPPORTED.</li>
+    <li><strong>Peer audit.</strong> Toggle an independent seed or shard, a hidden-distribution anti-gaming check, or RLVR sharpening-only versus coverage-preserving pass@1 and pass@32.</li>
+    <li><strong>Honesty.</strong> Audit runs and ablation minutes on this page are an interactive sandbox inspired by sknk.ai. No model is trained. The 45.0 and 0.665 figures are the public speedrun ends.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="graph-heading">
+    <div class="bench-head">
+      <h2 id="graph-heading">Coordination graph</h2>
+      <p id="graph-status" class="note" role="status"></p>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Node type">
+        <span>Type</span>
+        <button type="button" data-type="claim" aria-pressed="true">claim</button>
+        <button type="button" data-type="method" aria-pressed="true">method</button>
+        <button type="button" data-type="benchmark" aria-pressed="true">benchmark</button>
+        <button type="button" data-type="discover" aria-pressed="true">discover</button>
+      </div>
+      <div class="seg" role="group" aria-label="Epistemic status">
+        <span>Status</span>
+        <button type="button" data-status="VERIFIED" aria-pressed="true">VERIFIED</button>
+        <button type="button" data-status="UNREPLICATED" aria-pressed="true">UNREPLICATED</button>
+        <button type="button" data-status="UNSUPPORTED" aria-pressed="true">UNSUPPORTED</button>
+        <button type="button" data-status="DISPUTED" aria-pressed="true">DISPUTED</button>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <p class="tag">Node-link record</p>
+        <canvas id="graph" width="720" height="520" aria-label="Research coordination graph. Click a node to inspect it."></canvas>
+        <p class="legend">
+          <span><i class="swatch claim"></i> claim</span>
+          <span><i class="swatch method"></i> method</span>
+          <span><i class="swatch benchmark"></i> benchmark</span>
+          <span><i class="swatch discover"></i> discover</span>
+          <span>edges: replicates · refutes · builds-on · benchmarks</span>
+        </p>
+      </div>
+      <article class="inspect" id="inspect">
+        <p class="tag">Inspector</p>
+        <p id="inspect-kicker" class="fine"></p>
+        <h3 id="inspect-title">Select a node</h3>
+        <p id="inspect-status" class="badge">—</p>
+        <p id="inspect-body">Click a node. Linked runs, incoming and outgoing edges, and anti-gaming criteria land here.</p>
+        <p class="tag">Linked runs</p>
+        <ol id="inspect-runs" class="runs"></ol>
+        <p class="tag">Edges</p>
+        <ul id="inspect-edges" class="edges"></ul>
+        <p class="tag">Anti-gaming criteria</p>
+        <ul id="inspect-anti" class="anti"></ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="audit-heading">
+    <div class="bench-head">
+      <h2 id="audit-heading">Independent peer audit / replication</h2>
+      <p id="audit-status" class="note" role="status">Simulated. Not a live sknk.ai audit.</p>
+    </div>
+    <p class="fine">The selected node is the audit target. A same-seed rerun is not independent. Skipping the hidden distribution is how a public-shape win games a kernel or WeightBench suite. RLVR sharpening-only can lift pass@1 while pass@32 coverage falls.</p>
+    <label class="check"><input id="seed-shard" type="checkbox" checked> Independent seed / shard. Off reuses the author’s seed.</label>
+    <label class="check"><input id="hidden-dist" type="checkbox" checked> Hidden-distribution anti-gaming check</label>
+    <div class="seg" role="radiogroup" aria-label="RLVR mode">
+      <span>RLVR</span>
+      <button type="button" data-rlvr="coverage" aria-pressed="true">Coverage-preserving · pass@1 and pass@32</button>
+      <button type="button" data-rlvr="sharpen" aria-pressed="false">Sharpening-only · pass@1</button>
+    </div>
+    <div class="actions">
+      <button type="button" id="run-audit">Run simulated audit</button>
+      <button type="button" id="reset-graph">Reset record</button>
+    </div>
+    <ol id="audit-log" class="log" aria-live="polite"></ol>
+  </section>
+
+  <section class="bench" aria-labelledby="speed-heading">
+    <div class="bench-head">
+      <h2 id="speed-heading">Compounding speedrun</h2>
+      <p class="note">Modded-NanoGPT 124M · FineWeb 3.28 val loss · 8xH100</p>
+    </div>
+    <p class="fine">Toggle the seven open-science contributions named on the sknk.ai method card. Empty stack: 45.0 min, the llm.c GPT-2 baseline. Full named stack on this sandbox: 0.665 min, the public record. Intermediate minutes compound here; they are not each historical world-record split. Simulated ablation.</p>
+    <div id="contribs" class="contribs"></div>
+    <dl class="meters">
+      <div>
+        <dt>Wall-clock</dt>
+        <dd id="m-time">45.0 min</dd>
+      </div>
+      <div>
+        <dt>Vs baseline</dt>
+        <dd id="m-speedup">1.0×</dd>
+      </div>
+      <div>
+        <dt>Target</dt>
+        <dd>3.28</dd>
+      </div>
+      <div>
+        <dt>Hardware</dt>
+        <dd>8xH100</dd>
+      </div>
+    </dl>
+    <figure>
+      <figcaption>Time-to-3.28 as contributions switch on</figcaption>
+      <canvas id="curve" width="960" height="180" aria-label="Speedrun wall-clock curve from 45.0 minutes toward 0.665 minutes"></canvas>
+    </figure>
+    <div class="actions">
+      <button type="button" id="all-on">All contributions</button>
+      <button type="button" id="all-off">Baseline only</button>
+    </div>
+  </section>
+
+  <section class="bench strip" aria-labelledby="record-heading">
+    <div class="bench-head">
+      <h2 id="record-heading">sknk.ai open record</h2>
+      <p class="note">Site figures. Separate from the sandbox above.</p>
+    </div>
+    <p class="fine">Skunkworks describes itself as the coordination layer for open AI research: rapid hypothesis testing, reproducible runs, and independent audits. Frontpage counts on 25 December 2026: 231 nodes, 441 links, 1 discovery, 9 open challenges.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Flagship</th>
+            <th>Type</th>
+            <th>Record note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Modded-NanoGPT 124M Speedrun</th><td>method</td><td>45.0 min → 0.665 min on 8xH100, FineWeb 3.28 val loss</td></tr>
+          <tr><th>SKW-0009 Retrieval Diagnostic</th><td>discover</td><td>Peer audit by @cybe, UNREPLICATED, 24 December 2026</td></tr>
+          <tr><th>Breaking RLVR Diversity Collapse</th><td>benchmark</td><td>Joint pass@1 and pass@32 frontier</td></tr>
+          <tr><th>Steepening the Scaling-Law Exponent</th><td>benchmark</td><td>Δα &gt; 0 across 25M→500M</td></tr>
+          <tr><th>Online Weight Updates vs. 1M-Context Retrieval</th><td>claim</td><td>UNSUPPORTED</td></tr>
+          <tr><th>WeightBench Patching</th><td>benchmark</td><td>Published frontier 0.568</td></tr>
+          <tr><th>Anti-Gaming GPU Kernel Synthesis</th><td>benchmark</td><td>Hidden multi-distribution suites, verified frontier 0.88×</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/far__el/status/2136117775739543605">@far__el’s post</a>, <a href="https://x.com/skunkworks_ai/status/2136109399383195980">@skunkworks_ai’s post</a>, and <a href="https://sknk.ai">Skunkworks</a> — The coordination layer for open AI research. Flagship titles, statuses, and the 45.0 → 0.665 min speedrun ends follow that open record and the public NanoGPT speedrun. Audit runs, status updates, graph edges, and intermediate ablation minutes on this page are an interactive sandbox inspired by sknk.ai. No training job is launched.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The open-record table above is still the site’s.</p></noscript>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
