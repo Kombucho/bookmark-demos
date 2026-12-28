@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>TruthLens audit bench</title>
+  <meta name="description" content="A fictional manuscript audit bench. GRIM and GRIMMER lattices, t/F/chi-square p-value checks, and a source-data grid with duplicate rows and spreadsheet errors. Browser re-implementation of a subset of TruthLens OpenAudit.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Means, p-values, then a receipt</p>
+      <h1>TruthLens audit bench</h1>
+      <p class="deck">A made-up night-shift paper sits on the bench. Edit a mean, an SD, a test statistic, or a source-data cell. GRIM draws the integer-mean lattice, GRIMMER asks whether the SD can exist on that lattice, and stat-verify recomputes p from t, F, or χ². The receipt updates as you type.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Fictional paper.</strong> “Night-shift alertness after a 20-minute nap” is invented. The 5-point alertness scores, the ANOVA, and the source grid are this page’s, not a published trial.</li>
+    <li><strong>GRIM.</strong> For integer items, a reported mean must be reachable as sum / (N × k). The check is informative only while N × k &lt; 10^d. Half-up and half-even pre-images follow the toolkit.</li>
+    <li><strong>stat-verify.</strong> p is recomputed from the reported statistic and degrees of freedom, over the rounding interval of the printed statistic. A mismatch is arithmetic, not a finding about intent.</li>
+    <li><strong>Honesty.</strong> This is a browser re-implementation of a subset of TruthLens OpenAudit: GRIM, a bounded GRIMMER search, t/F/χ² p-values, duplicate rows, text-numbers, error tokens, and a stale cached mean. The Python CLI and MCP server are not running here.</li>
+  </ul>
+
+  <section class="bench" aria-labelledby="sum-heading">
+    <div class="bench-head">
+      <h2 id="sum-heading">Summary table</h2>
+      <p id="sum-status" class="note" role="status"></p>
+    </div>
+    <p class="fine">Each mean is a 1–5 integer alertness item. Click a row to draw its lattice. Change N on the nap row from 14 to 11 and 3.45 becomes reachable, the classroom GRIM example.</p>
+    <div class="table-wrap">
+      <table id="summaries">
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>N</th>
+            <th>Mean</th>
+            <th>SD</th>
+            <th>GRIM</th>
+            <th>GRIMMER</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <figure>
+      <figcaption id="grid-caption">Integer-mean lattice. Ticks are possible means. The marker is the reported mean.</figcaption>
+      <canvas id="lattice" width="960" height="160" aria-label="GRIM granularity grid of possible means"></canvas>
+    </figure>
+  </section>
+
+  <section class="bench" aria-labelledby="stat-heading">
+    <div class="bench-head">
+      <h2 id="stat-heading">Test statistics</h2>
+      <p class="note">Two-tailed t. Upper-tail F and χ².</p>
+    </div>
+    <div class="table-wrap">
+      <table id="tests">
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th>Type</th>
+            <th>Stat</th>
+            <th>df1</th>
+            <th>df2</th>
+            <th>Reported p</th>
+            <th>Recomputed p</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">The planted ANOVA prints F(2, 42) = 1.18 with p = 0.001. The recomputed p is about 0.32. Teaching exercise 1 in the toolkit docs uses the same kind of paste: a small F beside a neighbouring significance label.</p>
+  </section>
+
+  <section class="bench" aria-labelledby="sheet-heading">
+    <div class="bench-head">
+      <h2 id="sheet-heading">Source-data grid</h2>
+      <p id="sheet-status" class="note" role="status"></p>
+    </div>
+    <p class="fine">Fictional nap-arm excerpt. Duplicate rows, a number stored as text, a #DIV/0! token, and a cached mean that was not refreshed all light up. Edit any cell.</p>
+    <div class="table-wrap">
+      <table id="sheet">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">Cached mean <input id="cached-mean" type="text" inputmode="decimal" aria-label="Cached alertness mean"> · live column mean <output id="live-mean">—</output></p>
+  </section>
+
+  <section class="bench receipt" aria-labelledby="receipt-heading">
+    <div class="bench-head">
+      <h2 id="receipt-heading">Preflight receipt</h2>
+      <p id="receipt-code" class="badge" role="status">—</p>
+    </div>
+    <p class="fine">Each finding keeps the toolkit’s three-part rule: observed facts, the closed-interval or lattice test, then a candidate benign workflow explanation. Arithmetic does not recover intent.</p>
+    <ol id="findings" class="findings"></ol>
+    <div class="actions">
+      <button type="button" id="reset">Reset the fictional paper</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>From <a href="https://x.com/PythonHub/status/2136692288847847584">@PythonHub’s post</a> about <a href="https://github.com/Ziqi/truthlens-openaudit">TruthLens OpenAudit</a> by Ziqi Xiao (MIT). The toolkit is an offline Python CLI and MCP server for statistical inconsistencies, duplicate data, and spreadsheet errors. GRIM follows Brown and Heathers, with the toolkit’s N × k &lt; 10^d gate. The classroom 3.45 / N = 14 example is from the toolkit’s teaching worksheet. This page re-implements a subset of those checks in JavaScript. The paper is fictional. No network call is made.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The honesty notes above still stand.</p></noscript>
+  <script src="audit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
