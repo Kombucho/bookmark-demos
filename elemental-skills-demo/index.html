@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Elemental skills</title>
+  <meta name="description" content="A fictional notes reader. A simulated agent decides incoming asks from three editable skill files: design principles, project goals, and a toy empirical check. Escalation falls as the files fill in. No model is called.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <div>
+      <p class="kicker">Three skill files · simulated agent</p>
+      <h1>Elemental skills</h1>
+      <p class="deck">Harbor Notes is a fictional local-first reader. Asks arrive: banners, offline caches, tradeoffs. A simulated agent decides from three files you can edit. Stay in the loop while the files are thin. Fill them, eval them, and watch how often the agent can decide alone.</p>
+    </div>
+  </header>
+
+  <ul class="facts">
+    <li><strong>Simulation.</strong> The agent is a scoring rule in this page. No model is called. The same files and the same ask always produce the same decision.</li>
+    <li><strong>/design-principles.</strong> Durable principles used to make decisions. Add, remove, or reword them. A vague line such as “Make it feel modern” matches the flashy asks and misses the rest.</li>
+    <li><strong>/project-goals.</strong> How success is measured for the reader, sync, notes, and share subsystems. Without a goal, a tradeoff cannot be ranked.</li>
+    <li><strong>/empirical-research.</strong> A toy fixture checks the ask against the principles and goals. Turn research off and the agent stays confident on the claimed numbers.</li>
+  </ul>
+
+  <section class="meters" aria-labelledby="meter-heading">
+    <div class="meter-head">
+      <h2 id="meter-heading">Autonomy</h2>
+      <p id="meter-note" class="note" role="status">Starter files: one vague principle, no goals. Step an ask, or flesh the files out.</p>
+    </div>
+    <div class="meter-grid">
+      <div class="gauge">
+        <p class="gauge-label">Decided alone</p>
+        <p id="autonomy-val" class="gauge-num">—</p>
+        <div class="bar" aria-hidden="true"><span id="autonomy-bar"></span></div>
+      </div>
+      <div class="gauge">
+        <p class="gauge-label">Escalated to you</p>
+        <p id="escalate-val" class="gauge-num">—</p>
+        <div class="bar warn" aria-hidden="true"><span id="escalate-bar"></span></div>
+      </div>
+      <div class="gauge">
+        <p class="gauge-label">Alone and agreed</p>
+        <p id="agree-val" class="gauge-num">—</p>
+        <div class="bar ok" aria-hidden="true"><span id="agree-bar"></span></div>
+      </div>
+    </div>
+    <figure>
+      <figcaption>Escalation rate and agreement with the hidden owner preference, after each ask in this run.</figcaption>
+      <canvas id="chart" width="960" height="280" aria-label="Live chart of escalation rate and agreement"></canvas>
+    </figure>
+  </section>
+
+  <div class="layout">
+    <section class="skills" aria-label="Skill files">
+      <article class="file" data-skill="principles">
+        <header class="file-head">
+          <h2>/design-principles</h2>
+          <label class="switch"><input type="checkbox" id="toggle-principles" checked> On</label>
+        </header>
+        <p class="fine">Durable principles for decisions. Reword a line, drop it, or add one from the bank.</p>
+        <ul id="principle-list" class="edit-list"></ul>
+        <div class="row">
+          <select id="principle-bank" aria-label="Principle bank"></select>
+          <button type="button" id="add-principle">Add</button>
+        </div>
+      </article>
+
+      <article class="file" data-skill="goals">
+        <header class="file-head">
+          <h2>/project-goals</h2>
+          <label class="switch"><input type="checkbox" id="toggle-goals" checked> On</label>
+        </header>
+        <p class="fine">Measurable goals per subsystem. Targets can be edited. A missing goal leaves a tradeoff unranked.</p>
+        <ul id="goal-list" class="edit-list"></ul>
+        <div class="row">
+          <select id="goal-bank" aria-label="Goal bank"></select>
+          <button type="button" id="add-goal">Add</button>
+        </div>
+      </article>
+
+      <article class="file" data-skill="research">
+        <header class="file-head">
+          <h2>/empirical-research</h2>
+          <label class="switch"><input type="checkbox" id="toggle-research" checked> On</label>
+        </header>
+        <p class="fine">Each option is run on a toy fixture. Claimed numbers sit beside the measurement. This is a script, not a lab.</p>
+        <div id="research-panel" class="research"></div>
+      </article>
+    </section>
+
+    <section class="desk" aria-labelledby="ask-heading">
+      <div class="toolbar">
+        <button type="button" id="next">Decide this ask</button>
+        <button type="button" id="run-stream">Run the stream</button>
+        <button type="button" id="flesh">Flesh out one step</button>
+        <button type="button" id="load-full">Load the full bank</button>
+        <button type="button" id="eval">Eval held-out asks</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p id="progress" class="note"></p>
+
+      <article class="ask-card" aria-live="polite">
+        <p class="kicker" id="ask-kicker">Incoming ask</p>
+        <h2 id="ask-heading">Waiting</h2>
+        <p id="ask-body" class="deck"></p>
+        <p id="ask-meta" class="fine"></p>
+        <div id="decision" class="decision"></div>
+        <div id="human" class="human" hidden>
+          <p>The agent escalated. You decide.</p>
+          <div id="human-options" class="row"></div>
+        </div>
+      </article>
+
+      <section class="panel" aria-labelledby="eval-heading">
+        <h2 id="eval-heading">Held-out eval</h2>
+        <p class="fine">Eight asks the stream never showed. The eval uses the files as they stand and does not change the live run.</p>
+        <p id="eval-result" class="note" role="status">No eval yet.</p>
+        <ol id="eval-list" class="log"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="log-heading">
+        <h2 id="log-heading">This run</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </section>
+  </div>
+
+  <footer>
+    <p>From <a href="https://x.com/poteto/status/2137630422595231887">@poteto’s post</a> of 28 December 2026. The post names three skills: <code>/design-principles</code> (“durable principles that you use to make decisions”), <code>/project-goals</code> (“how do you measure success of the overall project and its subsystems?”), and <code>/empirical-research</code> (“research new asks and ideas against your principles and skills, empirically checked”). It says that in 2027 you will probably only need these 3 elemental ones so agents can work more autonomously; that you will need to stay in the loop in the beginning as you flesh these principles and goals out; and that when you have enough, and you eval them, you will find that models become very capable at making decisions on your behalf. Harbor Notes, the asks, the fixture, and the scores are a browser simulation. No model is called.</p>
+  </footer>
+  <noscript><p class="banner">This page needs JavaScript. The notes above still stand.</p></noscript>
+  <script src="skills.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
