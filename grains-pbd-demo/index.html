@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>PBD grains</title>
+  <meta name="description" content="A 2D position-based sand pile. Grains are sorted into cells every step so each one only checks its neighbours. Wetness, friction, and a live angle of repose.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">All demos</a>
+    <p class="kicker">Position-based grains · spatial sort</p>
+    <h1>PBD grains</h1>
+    <p class="deck">Sand as disks. Each step predicts a move, sorts every grain into a cell, then solves contacts only against the few grains nearby. Dry sand slumps to a slope. Wet sand clumps and holds a wall.</p>
+  </header>
+
+  <section class="readouts" aria-label="Live measurements">
+    <div>
+      <p class="label">Angle of repose</p>
+      <p id="angle" class="num">—</p>
+    </div>
+    <div>
+      <p class="label">Pair checks / frame</p>
+      <p id="pairs" class="num">—</p>
+    </div>
+    <div>
+      <p class="label">Naive n² pairs</p>
+      <p id="naive" class="num">—</p>
+    </div>
+    <div>
+      <p class="label">Grains · fps</p>
+      <p id="stats" class="num">—</p>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="frame">
+      <canvas id="view" width="720" height="520" aria-label="A box of sand grains. Hold to pour, drag to push."></canvas>
+      <p id="hover-note" class="hover-note" hidden></p>
+    </div>
+
+    <form class="controls" id="controls">
+      <label>Wetness <b id="wet-out">0.00</b>
+        <input id="wetness" type="range" min="0" max="1" step="0.01" value="0">
+      </label>
+      <label>Solver iterations <b id="iter-out">5</b>
+        <input id="iterations" type="range" min="1" max="10" step="1" value="5">
+      </label>
+      <label>Friction <b id="fric-out">0.55</b>
+        <input id="friction" type="range" min="0" max="1" step="0.01" value="0.55">
+      </label>
+      <div class="buttons">
+        <button type="button" id="drop">Drop a box</button>
+        <button type="button" id="tilt-left">Tilt left</button>
+        <button type="button" id="tilt-right">Tilt right</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <label class="toggle">
+        <input id="overlay" type="checkbox">
+        Show neighbour search
+      </label>
+      <p class="hint">Hold or tap to pour. Drag to dig and push. On a phone, one finger does both: a short press pours, a drag shoves the pile. Turn on the overlay, then hover or tap a grain to see the cells it searches.</p>
+    </form>
+  </div>
+
+  <p id="status" class="status" role="status">Dry sand is settling into a pile. Raise wetness and the same grains start to clump.</p>
+  <p class="colophon">From <a href="https://x.com/marco_fugaro/status/2138170974369382802">@marco_fugaro’s post</a> and the <a href="https://three-advanced-techniques.com/examples/grains/">grains example</a>. This page is an independent re-implementation of the technique, not his code.</p>
+  <noscript><p class="deck">This page needs JavaScript to run the grain solver.</p></noscript>
+  <script src="sim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
